@@ -1,0 +1,14 @@
+{
+  "posterPdf": "",
+  "hero": {
+    "showTypographicMotif": true,
+    "motifOpacity": 0.055,
+    "backgroundImage": "",
+    "backgroundImageAlt": ""
+  },
+  "videos": {
+    "teaserUrl": "",
+    "keynoteUrl": "",
+    "archivePlaylistUrl": ""
+  }
+}

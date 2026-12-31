@@ -1,0 +1,109 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HeroBanner from './HeroBanner.astro';
+import ThematicAxes from './ThematicAxes.astro';
+import SpeakersGrid from './SpeakersGrid.astro';
+import PracticalInfo from './PracticalInfo.astro';
+import type { Locale } from '../data/i18n';
+import { getPageCopy } from '../data/symposium';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = getPageCopy(lang);
+---
+
+<Layout title={copy.metaTitle} description={copy.metaDescription} lang={lang}>
+  <HeroBanner lang={lang} />
+
+  <section id="overview" class="intro-section" aria-labelledby="intro-heading">
+    <div class="container intro-grid">
+      <div class="intro-copy">
+        <p class="section-kicker">{copy.intro.kicker}</p>
+        <h2 id="intro-heading" class="section-heading">{copy.intro.heading}</h2>
+
+        <div class="intro-paragraphs">
+          {copy.intro.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </div>
+
+      <dl class="intro-facts">
+        {
+          copy.intro.metaFacts.map((fact) => (
+            <div class="fact-row">
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <ThematicAxes lang={lang} />
+  <SpeakersGrid lang={lang} />
+  <PracticalInfo lang={lang} />
+</Layout>
+
+<style>
+  .intro-section {
+    padding-block: var(--section-space);
+    background-color: var(--color-surface);
+  }
+
+  .intro-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.75fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
+    align-items: start;
+  }
+
+  .intro-paragraphs {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    margin-block-start: 1.35rem;
+    max-width: 62ch;
+    color: var(--color-text);
+    font-size: 1.03rem;
+    line-height: 1.72;
+  }
+
+  .intro-facts {
+    border-block-start: 1px solid var(--color-accent);
+    background-color: var(--color-surface-elevated);
+  }
+
+  .fact-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding-block: 1rem;
+    padding-inline: 1.2rem;
+    border-block-end: 1px solid var(--color-accent-subtle);
+    border-inline-start: 1px solid var(--color-accent);
+  }
+
+  .fact-row dt {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+
+  .fact-row dd {
+    font-family: var(--font-serif);
+    font-size: 1.22rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  @media (max-width: 820px) {
+    .intro-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,116 @@
+# Decap CMS configuration for the Internationalism Symposium & Research Collective
+# Update `repo` below with your GitHub repository before activating the admin panel.
+# For Cloudflare Pages OAuth with GitHub, or if switching to Netlify git-gateway:
+# backend:
+#   name: git-gateway
+#   branch: main
+
+backend:
+  name: github
+  repo: gorginnavid-philo/internationalism-website
+  branch: main
+
+# Uploaded small static assets (posters, thumbnails). Do NOT upload large MP4 videos.
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+collections:
+  # 1. Site Theme & Colors
+  - name: "settings"
+    label: "Site Settings"
+    files:
+      - name: "theme"
+        label: "Site Theme & Colors"
+        file: "src/data/theme.json"
+        fields:
+          - name: "colors"
+            label: "Color Palette"
+            widget: "object"
+            fields:
+              - { name: "primary", label: "Primary (Deep Burgundy)", widget: "color", default: "#7A1818" }
+              - { name: "primaryRich", label: "Primary Accent (Rich Crimson)", widget: "color", default: "#8C1D18" }
+              - { name: "primaryDark", label: "Primary Dark (Text on Ochre)", widget: "color", default: "#631212" }
+              - { name: "secondary", label: "Secondary Band (Sand-Ochre)", widget: "color", default: "#EED2B5" }
+              - { name: "secondarySoft", label: "Secondary Soft (Hover Tint)", widget: "color", default: "#F5E5D3" }
+              - { name: "surface", label: "Neutral Surface (Ivory)", widget: "color", default: "#FAF6F0" }
+              - { name: "surfaceElevated", label: "Elevated Surface (Paper White)", widget: "color", default: "#FFFDF9" }
+              - { name: "text", label: "Body Text (Charcoal)", widget: "color", default: "#1E1B18" }
+              - { name: "textMuted", label: "Muted Body Text", widget: "color", default: "#554A42" }
+              - { name: "accent", label: "Rules & Borders (Warm Gold)", widget: "color", default: "#D9A773" }
+          - name: "typography"
+            label: "Typography"
+            widget: "object"
+            fields:
+              - { name: "serifFont", label: "Display Serif Font", widget: "string", default: "Cormorant Garamond" }
+              - { name: "sansFont", label: "Body Sans Font", widget: "string", default: "Inter" }
+              - { name: "rtlFont", label: "RTL Font (FA / AR)", widget: "string", default: "Vazirmatn" }
+
+      # 2. Media & Links
+      - name: "media"
+        label: "Media & Links"
+        file: "src/data/media.json"
+        fields:
+          - name: "posterPdf"
+            label: "Symposium Poster PDF Path"
+            widget: "file"
+            required: false
+            hint: "Path to the official poster PDF (e.g. /uploads/poster-2027.pdf)."
+          - name: "hero"
+            label: "Hero Visual Settings"
+            widget: "object"
+            fields:
+              - { name: "showTypographicMotif", label: "Show Repeating Multilingual Motif", widget: "boolean", default: true }
+              - { name: "motifOpacity", label: "Motif Opacity (0.04–0.07 recommended)", widget: "number", value_type: "float", min: 0, max: 0.2, step: 0.005, default: 0.055 }
+              - { name: "backgroundImage", label: "Optional Hero Background Image", widget: "image", required: false }
+              - { name: "backgroundImageAlt", label: "Hero Background Image Alt Text", widget: "string", required: false }
+          - name: "videos"
+            label: "Video Links (YouTube / Vimeo URLs only)"
+            widget: "object"
+            fields:
+              - { name: "teaserUrl", label: "Teaser Video URL", widget: "string", required: false }
+              - { name: "keynoteUrl", label: "Keynote Recording URL", widget: "string", required: false }
+              - { name: "archivePlaylistUrl", label: "Archive Playlist URL", widget: "string", required: false }
+
+      # 4. Speakers
+      - name: "speakers"
+        label: "Confirmed Speakers"
+        file: "src/data/speakers.json"
+        fields:
+          - name: "items"
+            label: "Speakers List"
+            widget: "list"
+            summary: "{{fields.name}}"
+            fields:
+              - { name: "id", label: "ID (lowercase slug)", widget: "string" }
+              - { name: "name", label: "Full Name", widget: "string" }
+              - { name: "sortKey", label: "Sort Key (Surname)", widget: "string" }
+
+  # 3. Working Papers / Articles
+  - name: "papers"
+    label: "Working Papers / Articles"
+    folder: "src/content/papers"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { name: "title", label: "Title", widget: "string" }
+      - { name: "author", label: "Author", widget: "string" }
+      - name: "language"
+        label: "Language"
+        widget: "select"
+        options:
+          - { label: "Français (FR)", value: "fr" }
+          - { label: "English (EN)", value: "en" }
+          - { label: "فارسی (FA)", value: "fa" }
+          - { label: "العربية (AR)", value: "ar" }
+      - name: "axis"
+        label: "Thematic Axis"
+        widget: "select"
+        options:
+          - { label: "01 — Imperial Architectures and the Global Conjuncture of War", value: "01" }
+          - { label: "02 — Geographies, Infrastructures and Technologies of Warfare", value: "02" }
+          - { label: "03 — War, Social Reproduction and Ecological Devastation", value: "03" }
+          - { label: "04 — Internationalism: Histories, Theories and Political Dilemmas", value: "04" }
+          - { label: "05 — Transnational Movements and New Struggles for Life", value: "05" }
+          - { label: "06 — Narratives, Affects and Radical Imaginaries of War and Peace", value: "06" }
+      - { name: "date", label: "Publication Date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { name: "body", label: "Body", widget: "markdown" }

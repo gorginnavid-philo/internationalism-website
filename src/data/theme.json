@@ -1,0 +1,19 @@
+{
+  "colors": {
+    "primary": "#7A1818",
+    "primaryRich": "#8C1D18",
+    "primaryDark": "#631212",
+    "secondary": "#EED2B5",
+    "secondarySoft": "#F5E5D3",
+    "surface": "#FAF6F0",
+    "surfaceElevated": "#FFFDF9",
+    "text": "#1E1B18",
+    "textMuted": "#554A42",
+    "accent": "#D9A773"
+  },
+  "typography": {
+    "serifFont": "Cormorant Garamond",
+    "sansFont": "Inter",
+    "rtlFont": "Vazirmatn"
+  }
+}

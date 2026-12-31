@@ -1,0 +1,309 @@
+---
+import type { Locale } from '../data/i18n';
+import {
+  EVENT_META,
+  getPageCopy,
+  INSTITUTIONS,
+  pickText,
+} from '../data/symposium';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = getPageCopy(lang);
+---
+
+<section id="practical" class="practical-section" aria-labelledby="practical-heading">
+  <div class="container">
+    <header class="section-header">
+      <p class="section-kicker practical-kicker">{copy.practical.kicker}</p>
+      <h2 id="practical-heading" class="section-heading practical-heading">
+        {copy.practical.heading}
+      </h2>
+    </header>
+
+    <div class="practical-grid">
+      <!-- Schedule Block -->
+      <article class="info-card">
+        <h3 class="info-title">{copy.practical.scheduleTitle}</h3>
+        <div class="schedule-list">
+          {
+            EVENT_META.schedule.map((slot) => (
+              <div class="schedule-row">
+                <div>
+                  <span class="schedule-day">{pickText(slot.day, lang)}</span>
+                  <span class="schedule-date">{pickText(slot.date, lang)}</span>
+                </div>
+                <span class="schedule-hours">{slot.hours}</span>
+              </div>
+            ))
+          }
+        </div>
+        <p class="info-note">{copy.practical.programNote}</p>
+      </article>
+
+      <!-- Venue Block -->
+      <article class="info-card">
+        <h3 class="info-title">{copy.practical.venueTitle}</h3>
+        <p class="venue-primary">{EVENT_META.venue.campus}</p>
+        <p class="venue-line">{EVENT_META.venue.building}</p>
+        <p class="venue-line">
+          {EVENT_META.venue.street}<br />
+          {EVENT_META.venue.postalCity}
+        </p>
+
+        <div class="transit-box">
+          <span class="transit-badge">M {EVENT_META.venue.metroLine}</span>
+          <span>
+            {copy.practical.metroPrefix} {EVENT_META.venue.metroLine}:{' '}
+            <strong>{EVENT_META.venue.metro}</strong>
+          </span>
+        </div>
+      </article>
+
+      <!-- Languages & Admission Block -->
+      <article class="info-card">
+        <h3 class="info-title">{copy.practical.languagesTitle}</h3>
+        <p class="info-body">{copy.practical.languagesBody}</p>
+
+        <div class="card-rule"></div>
+
+        <h3 class="info-title">{copy.practical.admissionTitle}</h3>
+        <p class="info-body">{copy.practical.admissionBody}</p>
+      </article>
+    </div>
+
+    <!-- Organizing Institutions Ledger -->
+    <div class="institutions-ledger">
+      <p class="institutions-label">{copy.practical.institutionsTitle}</p>
+      <ul class="institutions-grid">
+        {
+          INSTITUTIONS.map((inst) => (
+            <li class="institution-item">
+              <span class="institution-role">{pickText(inst.role, lang)}</span>
+              <span class="institution-name">{inst.name}</span>
+              {inst.detail && <span class="institution-detail">{inst.detail}</span>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .practical-section {
+    background-color: var(--color-secondary);
+    color: var(--color-primary-dark);
+    border-block-start: 1px solid var(--color-accent);
+    padding-block: var(--section-space);
+  }
+
+  .practical-kicker {
+    color: var(--color-primary);
+  }
+
+  .practical-kicker::before {
+    background-color: var(--color-primary);
+  }
+
+  .practical-heading {
+    color: var(--color-primary-dark);
+  }
+
+  .section-header {
+    margin-block-end: clamp(2rem, 3.6vw, 2.85rem);
+  }
+
+  .practical-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid rgba(122, 24, 24, 0.28);
+    background-color: rgba(250, 246, 240, 0.55);
+  }
+
+  .info-card {
+    padding: clamp(1.5rem, 2.6vw, 2rem);
+    border-inline-end: 1px solid rgba(122, 24, 24, 0.24);
+  }
+
+  .info-card:last-child {
+    border-inline-end: none;
+  }
+
+  .info-title {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin-block-end: 0.9rem;
+  }
+
+  .schedule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .schedule-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-block-end: 0.75rem;
+    border-block-end: 1px solid rgba(122, 24, 24, 0.18);
+  }
+
+  .schedule-day {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-primary-dark);
+  }
+
+  .schedule-date {
+    display: block;
+    font-size: 0.84rem;
+    color: color-mix(in srgb, var(--color-primary-dark) 88%, var(--color-text));
+  }
+
+  .schedule-hours {
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--color-primary-dark);
+  }
+
+  .info-note {
+    margin-block-start: 0.95rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--color-primary-dark) 88%, var(--color-text));
+    font-style: italic;
+  }
+
+  .venue-primary {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-block-end: 0.25rem;
+  }
+
+  .venue-line {
+    font-size: 0.93rem;
+    line-height: 1.5;
+    color: var(--color-primary-dark);
+    margin-block-end: 0.35rem;
+  }
+
+  .transit-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-block-start: 0.9rem;
+    padding-block: 0.45rem;
+    padding-inline: 0.75rem;
+    border: 1px solid rgba(122, 24, 24, 0.35);
+    font-size: 0.84rem;
+    background-color: var(--color-surface);
+  }
+
+  .transit-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding-block: 0.15rem;
+    padding-inline: 0.45rem;
+  }
+
+  .info-body {
+    font-size: 0.96rem;
+    line-height: 1.55;
+    color: var(--color-primary-dark);
+  }
+
+  .card-rule {
+    height: 1px;
+    background-color: rgba(122, 24, 24, 0.22);
+    margin-block: 1.25rem;
+  }
+
+  .institutions-ledger {
+    margin-block-start: 2.25rem;
+    padding-block-start: 1.6rem;
+    border-block-start: 1px solid rgba(122, 24, 24, 0.35);
+  }
+
+  .institutions-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin-block-end: 1.15rem;
+  }
+
+  .institutions-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .institution-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--color-primary);
+  }
+
+  .institution-role {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+
+  .institution-name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-primary-dark);
+  }
+
+  .institution-detail {
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: color-mix(in srgb, var(--color-primary-dark) 88%, var(--color-text));
+  }
+
+  @media (max-width: 900px) {
+    .practical-grid,
+    .institutions-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .info-card {
+      border-inline-end: none;
+      border-block-end: 1px solid rgba(122, 24, 24, 0.24);
+    }
+
+    .info-card:last-child {
+      border-block-end: none;
+    }
+  }
+</style>

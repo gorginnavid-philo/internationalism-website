@@ -1,0 +1,150 @@
+---
+import type { Locale } from '../data/i18n';
+import { CONFIRMED_SPEAKERS, getPageCopy } from '../data/symposium';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = getPageCopy(lang);
+const sortedSpeakers = [...CONFIRMED_SPEAKERS].sort((a, b) =>
+  a.sortKey.localeCompare(b.sortKey, 'fr'),
+);
+---
+
+<section id="speakers" class="speakers-section" aria-labelledby="speakers-heading">
+  <div class="container">
+    <header class="speakers-header">
+      <div>
+        <p class="section-kicker">{copy.speakers.kicker}</p>
+        <h2 id="speakers-heading" class="section-heading">{copy.speakers.heading}</h2>
+        <p class="section-lead">{copy.speakers.lead}</p>
+      </div>
+
+      <div class="speakers-meta">
+        <span class="speakers-count">{copy.speakers.countLabel}</span>
+        <span class="speakers-order">{copy.speakers.orderNote}</span>
+      </div>
+    </header>
+
+    <ol class="speakers-grid">
+      {
+        sortedSpeakers.map((speaker, idx) => (
+          <li class="speaker-cell">
+            <span class="speaker-index" aria-hidden="true">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <span class="speaker-name">{speaker.name}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .speakers-section {
+    padding-block: var(--section-space);
+    background-color: var(--color-surface);
+  }
+
+  .speakers-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-block-end: clamp(2rem, 3.8vw, 3rem);
+  }
+
+  .speakers-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: end;
+    gap: 0.25rem;
+    padding-inline-start: 1.25rem;
+    border-inline-start: 1px solid var(--color-accent);
+  }
+
+  .speakers-count {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+
+  .speakers-order {
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+  }
+
+  .speakers-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block-start: 1px solid var(--color-accent);
+  }
+
+  .speaker-cell {
+    display: flex;
+    align-items: baseline;
+    gap: 1.1rem;
+    padding-block: 1.05rem;
+    padding-inline: 0.75rem;
+    border-block-end: 1px solid var(--color-accent-subtle);
+    transition: background-color 0.16s ease, padding-inline-start 0.16s ease;
+  }
+
+  .speaker-cell:hover {
+    background-color: var(--color-secondary-soft);
+    padding-inline-start: 1.1rem;
+  }
+
+  .speaker-index {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+    min-width: 1.65rem;
+  }
+
+  .speaker-name {
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-text);
+  }
+
+  @media (min-width: 960px) {
+    .speaker-cell:nth-child(odd) {
+      padding-inline-end: 2rem;
+      border-inline-end: 1px solid var(--color-accent-subtle);
+    }
+
+    .speaker-cell:nth-child(even) {
+      padding-inline-start: 2rem;
+    }
+
+    .speaker-cell:nth-child(even):hover {
+      padding-inline-start: 2.35rem;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .speakers-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .speakers-meta {
+      align-items: flex-start;
+      text-align: start;
+      border-inline-start: 2px solid var(--color-accent);
+    }
+  }
+</style>

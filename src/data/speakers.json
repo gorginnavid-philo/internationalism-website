@@ -1,0 +1,18 @@
+{
+  "items": [
+    { "id": "balibar", "name": "Étienne Balibar", "sortKey": "Balibar" },
+    { "id": "cubukcu", "name": "Ayça Çubukçu", "sortKey": "Cubukcu" },
+    { "id": "dakhli", "name": "Leyla Dakhli", "sortKey": "Dakhli" },
+    { "id": "emadian", "name": "Baraneh Emadian", "sortKey": "Emadian" },
+    { "id": "gallo-lassere", "name": "Davide Gallo Lassere", "sortKey": "Gallo Lassere" },
+    { "id": "gorgin", "name": "Navid Gorgin", "sortKey": "Gorgin" },
+    { "id": "grange", "name": "Ninon Grangé", "sortKey": "Grange" },
+    { "id": "kianpour", "name": "Amir Kianpour", "sortKey": "Kianpour" },
+    { "id": "makaremi", "name": "Chowra Makaremi", "sortKey": "Makaremi" },
+    { "id": "mezzadra", "name": "Sandro Mezzadra", "sortKey": "Mezzadra" },
+    { "id": "pourhosseini", "name": "Behrang Pourhosseini", "sortKey": "Pourhosseini" },
+    { "id": "rostampour", "name": "Somayeh Rostampour", "sortKey": "Rostampour" },
+    { "id": "samanpour", "name": "Morteza Samanpour", "sortKey": "Samanpour" },
+    { "id": "sibertin-blanc", "name": "Guillaume Sibertin-Blanc", "sortKey": "Sibertin-Blanc" }
+  ]
+}
