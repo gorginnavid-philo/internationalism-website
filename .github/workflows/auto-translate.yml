@@ -1,0 +1,96 @@
+name: Auto-Translate Posts & Papers
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/content/posts/**/*.md"
+      - "src/content/papers/**/*.md"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    # Prevent infinite loops from bot commits or commits tagged [skip-translate]
+    if: >-
+      github.actor != 'github-actions[bot]' &&
+      !contains(github.event.head_commit.message, '[skip-translate]')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Collect changed content files
+        id: changed
+        shell: bash
+        run: |
+          mapfile -t FILES < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'src/content/posts/*.md' 'src/content/papers/*.md' 'src/content/posts/**/*.md' 'src/content/papers/**/*.md' || true)
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "has_files=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo "has_files=true"
+            echo "files<<EOF"
+            printf '%s\n' "${FILES[@]}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Generate translations with Gemini + Google Search grounding
+        if: steps.changed.outputs.has_files == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REPORT_PATH: /tmp/translation-report.md
+          CHANGED_FILES: ${{ steps.changed.outputs.files }}
+        shell: bash
+        run: |
+          mapfile -t FILE_ARRAY <<< "$CHANGED_FILES"
+          node scripts/auto-translate.mjs "${FILE_ARRAY[@]}"
+
+      - name: Check for generated draft files
+        id: drafts
+        if: steps.changed.outputs.has_files == 'true'
+        shell: bash
+        run: |
+          if [ -n "$(git status --porcelain -- src/content/posts src/content/papers)" ]; then
+            echo "created=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "created=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit drafts and open Draft Pull Request
+        if: steps.drafts.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          BRANCH="translations/auto-${{ github.run_id }}-${{ github.run_attempt }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add src/content/posts src/content/papers
+          git commit -m "chore(i18n): add suggested draft translations [skip-translate]"
+          git push -u origin "$BRANCH"
+
+          BODY_FILE="/tmp/translation-report.md"
+          if [ ! -f "$BODY_FILE" ]; then
+            echo "Automated draft translations generated for review." > "$BODY_FILE"
+          fi
+
+          gh pr create \
+            --draft \
+            --base main \
+            --head "$BRANCH" \
+            --title "Suggested translations (FR/EN/FA/AR) — review required" \
+            --body-file "$BODY_FILE"
