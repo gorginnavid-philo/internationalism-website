@@ -1,5 +1,5 @@
 ---
-title: National Internationalism ?
+title: National Internationalism ?!
 date: 2026-12-31
 author: navid
 language: en
