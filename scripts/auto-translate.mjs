@@ -19,6 +19,7 @@ const LANGUAGES_CONFIG_URL = new URL('../src/data/languages.json', import.meta.u
 const API_KEY = process.env.GEMINI_API_KEY;
 const REPORT_PATH = process.env.REPORT_PATH || '';
 const LABELS_PATH = process.env.LABELS_PATH || '';
+const MANIFEST_PATH = process.env.MANIFEST_PATH || '';
 
 const FALLBACK_MODELS = [
   'gemini-3.5-flash-lite',
@@ -349,7 +350,7 @@ function getBaseStem(filePath, knownCodes) {
   return stem.replace(new RegExp(`-(${escaped})$`, 'i'), '');
 }
 
-async function processFile(filePath, langConfig, reportLines, createdFiles, labelsSet) {
+async function processFile(filePath, langConfig, reportLines, createdFiles, labelsSet, manifestEntries) {
   if (!filePath.endsWith('.md') || !fs.existsSync(filePath)) {
     return;
   }
@@ -432,7 +433,25 @@ async function processFile(filePath, langConfig, reportLines, createdFiles, labe
     );
 
     const posixPath = outPath.split(path.sep).join('/');
+    const collection = posixPath.includes('/papers/') ? 'papers' : 'posts';
+    const slug = `${baseStem}-${targetCode}`;
+    const branch = `cms/${collection}/${slug}`;
     createdFiles.push(posixPath);
+    manifestEntries.push({
+      file: posixPath,
+      collection,
+      slug,
+      branch,
+      lang: targetCode,
+      nativeName: targetMeta.nativeName || targetCode.toUpperCase(),
+      sourceFile: filePath.split(path.sep).join('/'),
+      sourceLang: sourceCode,
+      title: result.title,
+      modelUsed: result.modelUsed,
+      groundingSkipped: Boolean(result.groundingSkipped),
+      typos: result.typos,
+      verifiedTerms: result.verifiedTerms,
+    });
     const groundingNote = result.groundingSkipped ? ' · *search grounding skipped*' : '';
     generatedForFile.push(
       `\`${posixPath}\` (${targetMeta.nativeName || targetCode.toUpperCase()}) — model: \`${result.modelUsed}\`${groundingNote}`,
@@ -497,9 +516,10 @@ async function main() {
   ];
   const createdFiles = [];
   const labelsSet = new Set();
+  const manifestEntries = [];
 
   for (const filePath of inputFiles) {
-    await processFile(filePath, langConfig, reportLines, createdFiles, labelsSet);
+    await processFile(filePath, langConfig, reportLines, createdFiles, labelsSet, manifestEntries);
   }
 
   if (REPORT_PATH) {
@@ -510,6 +530,11 @@ async function main() {
   if (LABELS_PATH) {
     fs.mkdirSync(path.dirname(LABELS_PATH), { recursive: true });
     fs.writeFileSync(LABELS_PATH, [...labelsSet].join('\n'), 'utf8');
+  }
+
+  if (MANIFEST_PATH) {
+    fs.mkdirSync(path.dirname(MANIFEST_PATH), { recursive: true });
+    fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifestEntries, null, 2), 'utf8');
   }
 
   console.log(`Created ${createdFiles.length} translation draft file(s).`);

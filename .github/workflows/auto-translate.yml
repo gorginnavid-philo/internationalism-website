@@ -54,59 +54,120 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           REPORT_PATH: /tmp/translation-report.md
           LABELS_PATH: /tmp/translation-labels.txt
+          MANIFEST_PATH: /tmp/translation-manifest.json
           CHANGED_FILES: ${{ steps.changed.outputs.files }}
         shell: bash
         run: |
           mapfile -t FILE_ARRAY <<< "$CHANGED_FILES"
           node scripts/auto-translate.mjs "${FILE_ARRAY[@]}"
 
-      - name: Check for generated draft files
-        id: drafts
+      - name: Open one Decap CMS Draft PR per language
         if: steps.changed.outputs.has_files == 'true'
-        shell: bash
-        run: |
-          if [ -n "$(git status --porcelain -- src/content/posts src/content/papers)" ]; then
-            echo "created=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "created=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Commit drafts and open labeled Draft Pull Request
-        if: steps.drafts.outputs.created == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          BRANCH="translations/auto-${{ github.run_id }}-${{ github.run_attempt }}"
+          if [ ! -f /tmp/translation-manifest.json ]; then
+            echo "No translation manifest found. Nothing to open."
+            exit 0
+          fi
+
+          COUNT=$(node -e "const m=require('/tmp/translation-manifest.json'); console.log(m.length);")
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No new draft translations generated."
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
-          git add src/content/posts src/content/papers
-          git commit -m "chore(i18n): add suggested draft translations [skip-translate]"
-          git push -u origin "$BRANCH"
 
-          BODY_FILE="/tmp/translation-report.md"
-          if [ ! -f "$BODY_FILE" ]; then
-            echo "Automated draft translations generated for review." > "$BODY_FILE"
-          fi
+          BASE_SHA=$(git rev-parse HEAD)
+          STAGE_DIR=/tmp/translation-stage
+          rm -rf "$STAGE_DIR"
+          mkdir -p "$STAGE_DIR"
 
-          LABEL_ARGS=()
-          if [ -f /tmp/translation-labels.txt ]; then
-            while IFS= read -r LABEL; do
-              [ -z "$LABEL" ] && continue
-              if [ "$LABEL" = "auto-translation" ]; then
-                gh label create "$LABEL" --color "7A1818" --description "Automated AI draft translation" --force || true
-              else
-                gh label create "$LABEL" --color "D9A773" --description "Translation review needed ($LABEL)" --force || true
-              fi
-              LABEL_ARGS+=(--label "$LABEL")
-            done < /tmp/translation-labels.txt
-          fi
+          # Ensure shared labels exist
+          gh label create "decap-cms/draft" --color "EED2B5" --description "Decap CMS Editorial Workflow draft" --force || true
+          gh label create "auto-translation" --color "7A1818" --description "Automated AI draft translation" --force || true
 
-          gh pr create \
-            --draft \
-            --base main \
-            --head "$BRANCH" \
-            --title "Suggested translations — review required" \
-            --body-file "$BODY_FILE" \
-            "${LABEL_ARGS[@]}"
+          # Stage each generated file outside the working tree so each PR branch stays isolated
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const manifest = JSON.parse(fs.readFileSync('/tmp/translation-manifest.json', 'utf8'));
+            for (let i = 0; i < manifest.length; i++) {
+              const entry = manifest[i];
+              const dest = path.join('/tmp/translation-stage', i + '.md');
+              fs.copyFileSync(entry.file, dest);
+              const lines = [
+                '## Suggested Academic Translation (' + entry.lang.toUpperCase() + ')',
+                '',
+                '- **Source:** \`' + entry.sourceFile + '\` (' + entry.sourceLang.toUpperCase() + ')',
+                '- **Target file:** \`' + entry.file + '\`',
+                '- **Model:** \`' + entry.modelUsed + '\`' + (entry.groundingSkipped ? ' *(search grounding skipped)*' : ''),
+                '- **Status:** Draft — editable directly in the Decap CMS **Workflow → Drafts** tab.',
+                '',
+              ];
+              if (entry.typos && entry.typos.length > 0) {
+                lines.push('### Detected source typos (meaning translated, not literal typo)');
+                for (const t of entry.typos) lines.push('- ' + t);
+                lines.push('');
+              }
+              if (entry.verifiedTerms && entry.verifiedTerms.length > 0) {
+                lines.push('### Verified proper nouns & terminology');
+                for (const v of entry.verifiedTerms) lines.push('- ' + v);
+                lines.push('');
+              }
+              fs.writeFileSync(path.join('/tmp/translation-stage', i + '.body.md'), lines.join('\n'), 'utf8');
+            }
+          "
+
+          # Clean working tree before looping through branches
+          git checkout -f "$BASE_SHA"
+          git clean -fd src/content/posts src/content/papers
+
+          for (( i=0; i<COUNT; i++ )); do
+            FILE=$(node -e "console.log(require('/tmp/translation-manifest.json')[$i].file);")
+            BRANCH=$(node -e "console.log(require('/tmp/translation-manifest.json')[$i].branch);")
+            LANG_CODE=$(node -e "console.log(require('/tmp/translation-manifest.json')[$i].lang);")
+            COLLECTION=$(node -e "console.log(require('/tmp/translation-manifest.json')[$i].collection);")
+            TITLE=$(node -e "console.log(require('/tmp/translation-manifest.json')[$i].title);")
+            LANG_LABEL="lang:${LANG_CODE}"
+            BODY_FILE="/tmp/translation-stage/${i}.body.md"
+
+            gh label create "$LANG_LABEL" --color "D9A773" --description "Translation review needed ($LANG_LABEL)" --force || true
+
+            git checkout -B "$BRANCH" "$BASE_SHA"
+            mkdir -p "$(dirname "$FILE")"
+            cp "/tmp/translation-stage/${i}.md" "$FILE"
+            git add "$FILE"
+            git commit -m "chore(i18n): add ${LANG_CODE} draft for ${COLLECTION} [skip-translate]"
+            git push --force-with-lease -u origin "$BRANCH"
+
+            EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+            PR_TITLE="Create ${COLLECTION} \"${TITLE}\" (${LANG_CODE^^})"
+
+            if [ -n "$EXISTING_PR" ]; then
+              echo "Updating existing PR #$EXISTING_PR for branch $BRANCH"
+              gh pr edit "$EXISTING_PR" \
+                --title "$PR_TITLE" \
+                --body-file "$BODY_FILE" \
+                --add-label "decap-cms/draft" \
+                --add-label "auto-translation" \
+                --add-label "$LANG_LABEL"
+            else
+              echo "Creating Draft PR for branch $BRANCH"
+              gh pr create \
+                --draft \
+                --base main \
+                --head "$BRANCH" \
+                --title "$PR_TITLE" \
+                --body-file "$BODY_FILE" \
+                --label "decap-cms/draft" \
+                --label "auto-translation" \
+                --label "$LANG_LABEL"
+            fi
+
+            git checkout -f "$BASE_SHA"
+            git clean -fd src/content/posts src/content/papers
+          done
