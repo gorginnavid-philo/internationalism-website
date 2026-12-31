@@ -4,9 +4,10 @@ import { CONFIRMED_SPEAKERS, getPageCopy } from '../data/symposium';
 
 interface Props {
   lang: Locale;
+  customTitle?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, customTitle } = Astro.props;
 const copy = getPageCopy(lang);
 const sortedSpeakers = [...CONFIRMED_SPEAKERS].sort((a, b) =>
   a.sortKey.localeCompare(b.sortKey, 'fr'),
@@ -18,7 +19,7 @@ const sortedSpeakers = [...CONFIRMED_SPEAKERS].sort((a, b) =>
     <header class="speakers-header">
       <div>
         <p class="section-kicker">{copy.speakers.kicker}</p>
-        <h2 id="speakers-heading" class="section-heading">{copy.speakers.heading}</h2>
+        <h2 id="speakers-heading" class="section-heading">{customTitle || copy.speakers.heading}</h2>
         <p class="section-lead">{copy.speakers.lead}</p>
       </div>
 

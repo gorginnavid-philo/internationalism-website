@@ -4,9 +4,10 @@ import type { Locale } from '../data/i18n';
 
 interface Props {
   lang: Locale;
+  customTitle?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, customTitle } = Astro.props;
 
 const allPosts = await getCollection('posts');
 const posts = allPosts
@@ -52,7 +53,7 @@ const formatDate = (date: Date) =>
           <div>
             <p class="section-kicker">{labels.kicker}</p>
             <h2 id="posts-heading" class="section-heading">
-              {labels.heading}
+              {customTitle || labels.heading}
             </h2>
           </div>
 

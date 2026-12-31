@@ -1,0 +1,16 @@
+{
+  "fr": [
+    { "label": "Présentation", "url": "#overview", "visible": true },
+    { "label": "Axes", "url": "#axes", "visible": true },
+    { "label": "Intervenant·es", "url": "#speakers", "visible": true },
+    { "label": "Actualités", "url": "/fr/posts/", "visible": true },
+    { "label": "Infos pratiques", "url": "#practical", "visible": true }
+  ],
+  "en": [
+    { "label": "Overview", "url": "#overview", "visible": true },
+    { "label": "Axes", "url": "#axes", "visible": true },
+    { "label": "Speakers", "url": "#speakers", "visible": true },
+    { "label": "News", "url": "/en/posts/", "visible": true },
+    { "label": "Practical Info", "url": "#practical", "visible": true }
+  ]
+}

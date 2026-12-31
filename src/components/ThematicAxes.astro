@@ -4,9 +4,10 @@ import { getPageCopy, pickText, THEMATIC_AXES } from '../data/symposium';
 
 interface Props {
   lang: Locale;
+  customTitle?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, customTitle } = Astro.props;
 const copy = getPageCopy(lang);
 ---
 
@@ -14,7 +15,7 @@ const copy = getPageCopy(lang);
   <div class="container">
     <header class="section-header">
       <p class="section-kicker">{copy.axes.kicker}</p>
-      <h2 id="axes-heading" class="section-heading">{copy.axes.heading}</h2>
+      <h2 id="axes-heading" class="section-heading">{customTitle || copy.axes.heading}</h2>
       <p class="section-lead">{copy.axes.lead}</p>
     </header>
 

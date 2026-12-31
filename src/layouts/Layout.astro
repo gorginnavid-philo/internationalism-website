@@ -7,6 +7,7 @@ import {
 } from '../data/i18n';
 import { getPageCopy } from '../data/symposium';
 import theme from '../data/theme.json';
+import navigation from '../data/navigation.json';
 
 interface Props {
   title: string;
@@ -17,6 +18,13 @@ interface Props {
 const { title, description, lang = 'fr' } = Astro.props;
 const dir = getDirection(lang);
 const copy = getPageCopy(lang);
+const navItems = (lang === 'en' ? navigation.en : navigation.fr).filter(
+  (item) => item.visible !== false,
+);
+const isHome =
+  Astro.url.pathname === '/' || Astro.url.pathname === `/${lang}/`;
+const resolveNavHref = (url: string) =>
+  url.startsWith('#') && !isHome ? `/${lang}/${url}` : url;
 
 const googleFontFamilies = [
   `family=${encodeURIComponent(theme.typography.serifFont)}:ital,wght@0,500;0,600;0,700;1,400;1,500`,
@@ -70,10 +78,11 @@ const themeCss = `:root {
         </a>
 
         <nav class="primary-nav" aria-label={copy.nav.menuLabel}>
-          <a href="#overview">{copy.nav.overview}</a>
-          <a href="#axes">{copy.nav.axes}</a>
-          <a href="#speakers">{copy.nav.speakers}</a>
-          <a href="#practical">{copy.nav.practical}</a>
+          {
+            navItems.map((item) => (
+              <a href={resolveNavHref(item.url)}>{item.label}</a>
+            ))
+          }
         </nav>
 
         <nav class="lang-switch" aria-label={copy.nav.langLabel}>

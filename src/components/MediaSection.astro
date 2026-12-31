@@ -1,0 +1,123 @@
+---
+import type { Locale } from '../data/i18n';
+import media from '../data/media.json';
+
+interface Props {
+  lang: Locale;
+  customTitle?: string;
+}
+
+const { lang, customTitle } = Astro.props;
+
+const items = [
+  media.posterPdf
+    ? {
+        label: lang === 'en' ? 'Official Poster (PDF)' : 'Affiche officielle (PDF)',
+        url: media.posterPdf,
+      }
+    : null,
+  media.videos.teaserUrl
+    ? {
+        label: lang === 'en' ? 'Symposium Teaser' : 'Présentation vidéo',
+        url: media.videos.teaserUrl,
+      }
+    : null,
+  media.videos.keynoteUrl
+    ? {
+        label: lang === 'en' ? 'Keynote Recording' : 'Conférence d’ouverture',
+        url: media.videos.keynoteUrl,
+      }
+    : null,
+  media.videos.archivePlaylistUrl
+    ? {
+        label: lang === 'en' ? 'Video Archive Playlist' : 'Archives vidéo',
+        url: media.videos.archivePlaylistUrl,
+      }
+    : null,
+].filter((item): item is { label: string; url: string } => item !== null);
+
+const kicker = lang === 'en' ? 'Documents & Recordings' : 'Documents & vidéos';
+const heading =
+  customTitle || (lang === 'en' ? 'Media & Poster' : 'Médias & affiche');
+---
+
+{
+  items.length > 0 && (
+    <section id="media" class="media-section" aria-labelledby="media-heading">
+      <div class="container">
+        <header class="section-header">
+          <p class="section-kicker">{kicker}</p>
+          <h2 id="media-heading" class="section-heading">
+            {heading}
+          </h2>
+        </header>
+
+        <ul class="media-grid">
+          {items.map((item) => (
+            <li>
+              <a
+                href={item.url}
+                class="media-card"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="media-card-title">{item.label}</span>
+                <span class="media-card-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .media-section {
+    padding-block: var(--section-space);
+    background-color: var(--color-surface);
+    border-block-start: 1px solid var(--color-accent);
+  }
+
+  .section-header {
+    margin-block-end: 2rem;
+  }
+
+  .media-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .media-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--color-accent);
+    background-color: var(--color-surface-elevated);
+    text-decoration: none;
+    color: var(--color-primary-dark);
+    transition: background-color 0.18s ease;
+  }
+
+  .media-card:hover,
+  .media-card:focus-visible {
+    background-color: var(--color-secondary-soft);
+  }
+
+  .media-card-title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .media-card-arrow {
+    color: var(--color-primary);
+    font-size: 1.1rem;
+  }
+</style>

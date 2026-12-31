@@ -1,6 +1,5 @@
 # Decap CMS configuration for the Internationalism Symposium & Research Collective
-# Backend: GitHub repository (supports multi-author PR workflow via editorial_workflow).
-# Switch publish_mode to `simple` if editors should commit straight to `main`.
+# Backend: GitHub repository with editorial workflow (Draft / Review PRs before going live).
 backend:
   name: github
   repo: gorginnavid-philo/internationalism-website
@@ -70,10 +69,76 @@ collections:
       - { name: "pdf_link", label: "PDF Link (Optional)", widget: "string", required: false }
       - { name: "body", label: "Body", widget: "markdown" }
 
-  # 3. Speakers, 4. Site Theme & Colors, 5. Media & Poster
+  # 3. Custom Pages Builder
+  - name: "pages"
+    label: "Pages"
+    folder: "src/content/pages"
+    create: true
+    slug: "{{language}}-{{slug}}"
+    summary: "{{title}} (/{{language}}/{{slug}}/)"
+    fields:
+      - { name: "title", label: "Page Title", widget: "string" }
+      - { name: "slug", label: "URL Slug (lowercase, hyphens only)", widget: "string", pattern: ["^[a-z0-9-]+$", "Use lowercase letters, numbers, and hyphens only."] }
+      - name: "language"
+        label: "Language"
+        widget: "select"
+        options:
+          - { label: "Français (FR)", value: "fr" }
+          - { label: "English (EN)", value: "en" }
+          - { label: "فارسی (FA)", value: "fa" }
+          - { label: "العربية (AR)", value: "ar" }
+      - { name: "cover_image", label: "Cover Image", widget: "image", required: false }
+      - { name: "body", label: "Page Content", widget: "markdown" }
+
+  # 4. Site Structure, Data & Theme
   - name: "settings"
-    label: "Site Data & Theme"
+    label: "Site Structure & Theme"
     files:
+      - name: "navigation"
+        label: "Navigation Menu"
+        file: "src/data/navigation.json"
+        fields:
+          - name: "fr"
+            label: "French Menu (FR)"
+            widget: "list"
+            summary: "{{fields.label}} → {{fields.url}} ({{fields.visible}})"
+            fields:
+              - { name: "label", label: "Label", widget: "string" }
+              - { name: "url", label: "URL (e.g. #axes or /fr/posts/)", widget: "string" }
+              - { name: "visible", label: "Visible", widget: "boolean", default: true }
+          - name: "en"
+            label: "English Menu (EN)"
+            widget: "list"
+            summary: "{{fields.label}} → {{fields.url}} ({{fields.visible}})"
+            fields:
+              - { name: "label", label: "Label", widget: "string" }
+              - { name: "url", label: "URL (e.g. #axes or /en/posts/)", widget: "string" }
+              - { name: "visible", label: "Visible", widget: "boolean", default: true }
+
+      - name: "homepage_layout"
+        label: "Homepage Layout"
+        file: "src/data/homepage_layout.json"
+        fields:
+          - name: "sections"
+            label: "Homepage Sections (drag to reorder)"
+            widget: "list"
+            summary: "{{fields.id}} (enabled: {{fields.enabled}})"
+            fields:
+              - name: "id"
+                label: "Section"
+                widget: "select"
+                options:
+                  - { label: "Hero Banner", value: "hero" }
+                  - { label: "Presentation / Argument", value: "presentation" }
+                  - { label: "Thematic Axes", value: "axes" }
+                  - { label: "Confirmed Speakers", value: "speakers" }
+                  - { label: "Posts / News", value: "posts" }
+                  - { label: "Media & Poster", value: "media" }
+                  - { label: "Practical Information", value: "practical_info" }
+              - { name: "enabled", label: "Enabled", widget: "boolean", default: true }
+              - { name: "custom_title_fr", label: "Custom Title (FR, optional)", widget: "string", required: false }
+              - { name: "custom_title_en", label: "Custom Title (EN, optional)", widget: "string", required: false }
+
       - name: "speakers"
         label: "Speakers"
         file: "src/data/speakers.json"

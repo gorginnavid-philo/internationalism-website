@@ -4,9 +4,11 @@ import HeroBanner from './HeroBanner.astro';
 import ThematicAxes from './ThematicAxes.astro';
 import SpeakersGrid from './SpeakersGrid.astro';
 import PostsSection from './PostsSection.astro';
+import MediaSection from './MediaSection.astro';
 import PracticalInfo from './PracticalInfo.astro';
 import type { Locale } from '../data/i18n';
 import { getPageCopy } from '../data/symposium';
+import homepageLayout from '../data/homepage_layout.json';
 
 interface Props {
   lang: Locale;
@@ -14,39 +16,70 @@ interface Props {
 
 const { lang } = Astro.props;
 const copy = getPageCopy(lang);
+
+const enabledSections = homepageLayout.sections.filter(
+  (section) => section.enabled !== false,
+);
+
+const getCustomTitle = (section: {
+  custom_title_fr?: string;
+  custom_title_en?: string;
+}) => {
+  const value = lang === 'en' ? section.custom_title_en : section.custom_title_fr;
+  return value && value.trim().length > 0 ? value.trim() : undefined;
+};
 ---
 
 <Layout title={copy.metaTitle} description={copy.metaDescription} lang={lang}>
-  <HeroBanner lang={lang} />
+  {
+    enabledSections.map((section) => {
+      const customTitle = getCustomTitle(section);
+      switch (section.id) {
+        case 'hero':
+          return <HeroBanner lang={lang} />;
+        case 'presentation':
+          return (
+            <section id="overview" class="intro-section" aria-labelledby="intro-heading">
+              <div class="container intro-grid">
+                <div class="intro-copy">
+                  <p class="section-kicker">{copy.intro.kicker}</p>
+                  <h2 id="intro-heading" class="section-heading">
+                    {customTitle || copy.intro.heading}
+                  </h2>
 
-  <section id="overview" class="intro-section" aria-labelledby="intro-heading">
-    <div class="container intro-grid">
-      <div class="intro-copy">
-        <p class="section-kicker">{copy.intro.kicker}</p>
-        <h2 id="intro-heading" class="section-heading">{copy.intro.heading}</h2>
+                  <div class="intro-paragraphs">
+                    {copy.intro.paragraphs.map((paragraph) => (
+                      <p>{paragraph}</p>
+                    ))}
+                  </div>
+                </div>
 
-        <div class="intro-paragraphs">
-          {copy.intro.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-        </div>
-      </div>
-
-      <dl class="intro-facts">
-        {
-          copy.intro.metaFacts.map((fact) => (
-            <div class="fact-row">
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-  </section>
-
-  <ThematicAxes lang={lang} />
-  <SpeakersGrid lang={lang} />
-  <PostsSection lang={lang} />
-  <PracticalInfo lang={lang} />
+                <dl class="intro-facts">
+                  {copy.intro.metaFacts.map((fact) => (
+                    <div class="fact-row">
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </section>
+          );
+        case 'axes':
+          return <ThematicAxes lang={lang} customTitle={customTitle} />;
+        case 'speakers':
+          return <SpeakersGrid lang={lang} customTitle={customTitle} />;
+        case 'posts':
+          return <PostsSection lang={lang} customTitle={customTitle} />;
+        case 'media':
+          return <MediaSection lang={lang} customTitle={customTitle} />;
+        case 'practical_info':
+          return <PracticalInfo lang={lang} customTitle={customTitle} />;
+        default:
+          return null;
+      }
+    })
+  }
 </Layout>
 
 <style>

@@ -29,4 +29,14 @@ const papers = defineCollection({
   }),
 });
 
-export const collections = { posts, papers };
+const pages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  schema: z.object({
+    title: z.string(),
+    slug: z.string(),
+    language: languageEnum.default('fr'),
+    cover_image: z.string().optional(),
+  }),
+});
+
+export const collections = { posts, papers, pages };

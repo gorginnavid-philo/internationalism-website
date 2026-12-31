@@ -1,0 +1,46 @@
+{
+  "sections": [
+    {
+      "id": "hero",
+      "enabled": true,
+      "custom_title_fr": "",
+      "custom_title_en": ""
+    },
+    {
+      "id": "presentation",
+      "enabled": true,
+      "custom_title_fr": "",
+      "custom_title_en": ""
+    },
+    {
+      "id": "axes",
+      "enabled": true,
+      "custom_title_fr": "",
+      "custom_title_en": ""
+    },
+    {
+      "id": "speakers",
+      "enabled": true,
+      "custom_title_fr": "",
+      "custom_title_en": ""
+    },
+    {
+      "id": "posts",
+      "enabled": true,
+      "custom_title_fr": "",
+      "custom_title_en": ""
+    },
+    {
+      "id": "media",
+      "enabled": false,
+      "custom_title_fr": "",
+      "custom_title_en": ""
+    },
+    {
+      "id": "practical_info",
+      "enabled": true,
+      "custom_title_fr": "",
+      "custom_title_en": ""
+    }
+  ]
+}

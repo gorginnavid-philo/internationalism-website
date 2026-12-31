@@ -9,9 +9,10 @@ import {
 
 interface Props {
   lang: Locale;
+  customTitle?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, customTitle } = Astro.props;
 const copy = getPageCopy(lang);
 ---
 
@@ -20,7 +21,7 @@ const copy = getPageCopy(lang);
     <header class="section-header">
       <p class="section-kicker practical-kicker">{copy.practical.kicker}</p>
       <h2 id="practical-heading" class="section-heading practical-heading">
-        {copy.practical.heading}
+        {customTitle || copy.practical.heading}
       </h2>
     </header>
 
