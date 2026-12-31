@@ -22,12 +22,13 @@ const LABELS_PATH = process.env.LABELS_PATH || '';
 
 const FALLBACK_MODELS = [
   'gemini-3.5-flash-lite',
-  'gemini-3.5-flash',
+  'gemini-3.1-flash-lite',
   'gemini-2.5-flash-lite',
+  'gemini-helium',
 ];
 
 const RETRYABLE_HTTP_STATUSES = new Set([404, 429, 500, 503]);
-const EXCLUDED_MODEL_RE = /(embedding|imagen|image|veo|tts|audio|live|aqa|robotics|computer-use)/i;
+const EXCLUDED_MODEL_RE = /(embedding|imagen|image|veo|tts|audio|live|aqa|robotics|computer-use|decision|transcribe|lyria|nano-banana)/i;
 
 function getPrioritizedModels() {
   const candidates = [process.env.GEMINI_MODEL?.trim(), ...FALLBACK_MODELS].filter(Boolean);
@@ -240,11 +241,24 @@ async function generateWithFallback(prompt, targetCode) {
       console.log(`✓ [${targetCode}] Succeeded with ${model} (Google Search grounding enabled)`);
       return { rawText, modelUsed: model, groundingSkipped: false };
     } catch (err) {
-      if (isToolRejectionError(err)) {
-        console.warn(`⚠ [${targetCode}] Model ${model} rejected google_search tool (HTTP 400). Retrying without tools...`);
-        const rawText = await invokeGeminiModel(model, prompt, false);
-        console.log(`✓ [${targetCode}] Succeeded with ${model} (grounding skipped)`);
-        return { rawText, modelUsed: model, groundingSkipped: true };
+      if (isToolRejectionError(err) || err?.status === 429) {
+        const reason =
+          err?.status === 429
+            ? 'HTTP 429 (Search grounding free-tier quota may be 0)'
+            : 'HTTP 400 (rejected google_search tool)';
+        console.warn(`⚠ [${targetCode}] Model ${model} failed with ${reason}. Retrying same model without tools...`);
+        try {
+          const rawText = await invokeGeminiModel(model, prompt, false);
+          console.log(`✓ [${targetCode}] Succeeded with ${model} (Search grounding skipped due to tool quota)`);
+          return { rawText, modelUsed: model, groundingSkipped: true };
+        } catch (retryErr) {
+          if (RETRYABLE_HTTP_STATUSES.has(retryErr?.status)) {
+            console.warn(`⚠ [${targetCode}] Model ${model} (without tools) also failed with HTTP ${retryErr.status}. Trying next fallback...`);
+            errors.push(retryErr.message);
+            return null;
+          }
+          throw retryErr;
+        }
       }
 
       if (RETRYABLE_HTTP_STATUSES.has(err?.status)) {
