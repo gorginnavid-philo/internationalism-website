@@ -2,16 +2,12 @@
 /**
  * Config-driven auto-translator for src/content/posts/ and src/content/papers/.
  *
- * Reads active target languages dynamically from src/data/languages.json
- * (`enabled: true`, excluding the entry's source language), calls Gemini with
- * Google Search grounding (`tools: [{ google_search: {} }]`), detects source
- * typos instead of translating them literally, and verifies proper-noun
- * transliterations (especially in non-Latin scripts such as fa, ar, and zh).
- *
- * Outputs:
- *   - Draft Markdown files (<base>-<lang>.md) marked `status: draft`
- *   - Optional PR summary report written to process.env.REPORT_PATH
- *   - Optional comma/newline-separated PR labels written to process.env.LABELS_PATH
+ * Features:
+ *   - Reads active target languages dynamically from src/data/languages.json
+ *   - Resilient Gemini model fallback chain (override primary via GEMINI_MODEL)
+ *   - Graceful retry without Google Search grounding if a model rejects tools (HTTP 400)
+ *   - Dynamic model discovery via /v1beta/models if all prioritized models fail
+ *   - Typo detection & proper-noun verification notes for the Draft PR summary
  *
  * Zero external dependencies (requires Node.js 20+).
  */
@@ -20,10 +16,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const LANGUAGES_CONFIG_URL = new URL('../src/data/languages.json', import.meta.url);
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const API_KEY = process.env.GEMINI_API_KEY;
 const REPORT_PATH = process.env.REPORT_PATH || '';
 const LABELS_PATH = process.env.LABELS_PATH || '';
+
+const FALLBACK_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
+  'gemini-2.5-flash-lite',
+];
+
+const RETRYABLE_HTTP_STATUSES = new Set([404, 429, 500, 503]);
+const EXCLUDED_MODEL_RE = /(embedding|imagen|veo|tts|aqa)/i;
+
+function getPrioritizedModels() {
+  const candidates = [process.env.GEMINI_MODEL?.trim(), ...FALLBACK_MODELS].filter(Boolean);
+  return [...new Set(candidates)];
+}
 
 function loadLanguages() {
   const raw = fs.readFileSync(LANGUAGES_CONFIG_URL, 'utf8');
@@ -117,6 +126,158 @@ function describeLanguage(langMeta, fallbackCode) {
   return langMeta.academicPrompt || `${langMeta.name} (${langMeta.nativeName || langMeta.code})`;
 }
 
+function parseModelVersion(modelId) {
+  const match = modelId.match(/gemini-(\d+)(?:\.(\d+))?/i);
+  if (!match) return 0;
+  return Number(match[1]) * 100 + Number(match[2] || 0);
+}
+
+function rankDiscoveredModel(modelId) {
+  const tier = /flash-lite/i.test(modelId)
+    ? 3
+    : /flash/i.test(modelId)
+      ? 2
+      : 1;
+  return { tier, version: parseModelVersion(modelId) };
+}
+
+async function discoverFallbackModels(alreadyTried) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(API_KEY)}`;
+  console.warn('All prioritized Gemini models failed. Discovering available models dynamically...');
+
+  const res = await fetch(url);
+  if (!res.ok) {
+    const errText = await res.text();
+    console.warn(`Dynamic model discovery failed (HTTP ${res.status}): ${errText.slice(0, 300)}`);
+    return [];
+  }
+
+  const data = await res.json();
+  const models = Array.isArray(data?.models) ? data.models : [];
+
+  const filtered = models
+    .filter((m) => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+    .map((m) => String(m.name || '').replace(/^models\//, ''))
+    .filter((id) => id && !EXCLUDED_MODEL_RE.test(id) && !alreadyTried.has(id));
+
+  filtered.sort((a, b) => {
+    const ra = rankDiscoveredModel(a);
+    const rb = rankDiscoveredModel(b);
+    if (rb.tier !== ra.tier) return rb.tier - ra.tier;
+    if (rb.version !== ra.version) return rb.version - ra.version;
+    return a.localeCompare(b);
+  });
+
+  const top = filtered.slice(0, 2);
+  console.log(`Discovered fallback candidate(s): ${top.length > 0 ? top.join(', ') : 'none'}`);
+  return top;
+}
+
+async function invokeGeminiModel(model, prompt, useGrounding) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const payload = {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: {
+      temperature: 0.2,
+    },
+  };
+
+  if (useGrounding) {
+    payload.tools = [{ google_search: {} }];
+  }
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': API_KEY,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    const error = new Error(`Model ${model} HTTP ${response.status}: ${errText.slice(0, 500)}`);
+    error.status = response.status;
+    error.bodyText = errText;
+    throw error;
+  }
+
+  const data = await response.json();
+  const candidate = data?.candidates?.[0];
+  const rawText = (candidate?.content?.parts ?? [])
+    .map((p) => p.text ?? '')
+    .join('\n')
+    .trim();
+
+  if (!rawText) {
+    throw new Error(`Model ${model} returned an empty response.`);
+  }
+
+  return rawText;
+}
+
+function isToolRejectionError(err) {
+  if (err?.status !== 400) return false;
+  const msg = String(err?.bodyText || err?.message || '').toLowerCase();
+  return (
+    msg.includes('google_search') ||
+    msg.includes('tool') ||
+    msg.includes('grounding') ||
+    msg.includes('search')
+  );
+}
+
+async function generateWithFallback(prompt, targetCode) {
+  const tried = new Set();
+  const prioritized = getPrioritizedModels();
+  const errors = [];
+
+  async function tryModel(model) {
+    tried.add(model);
+    try {
+      const rawText = await invokeGeminiModel(model, prompt, true);
+      console.log(`✓ [${targetCode}] Succeeded with ${model} (Google Search grounding enabled)`);
+      return { rawText, modelUsed: model, groundingSkipped: false };
+    } catch (err) {
+      if (isToolRejectionError(err)) {
+        console.warn(`⚠ [${targetCode}] Model ${model} rejected google_search tool (HTTP 400). Retrying without tools...`);
+        const rawText = await invokeGeminiModel(model, prompt, false);
+        console.log(`✓ [${targetCode}] Succeeded with ${model} (grounding skipped)`);
+        return { rawText, modelUsed: model, groundingSkipped: true };
+      }
+
+      if (RETRYABLE_HTTP_STATUSES.has(err?.status)) {
+        console.warn(`⚠ [${targetCode}] Model ${model} failed with HTTP ${err.status}. Trying next fallback...`);
+        errors.push(err.message);
+        return null;
+      }
+
+      throw err;
+    }
+  }
+
+  for (const model of prioritized) {
+    const result = await tryModel(model);
+    if (result) return result;
+  }
+
+  const discovered = await discoverFallbackModels(tried);
+  for (const model of discovered) {
+    try {
+      const result = await tryModel(model);
+      if (result) return result;
+    } catch (err) {
+      console.warn(`⚠ [${targetCode}] Discovered model ${model} failed: ${err.message}`);
+      errors.push(err.message);
+    }
+  }
+
+  throw new Error(
+    `All Gemini models failed for target "${targetCode}". Attempts:\n- ${errors.join('\n- ')}`,
+  );
+}
+
 async function callGeminiTranslate({
   sourceMeta,
   sourceCode,
@@ -132,7 +293,7 @@ Translate the following scholarly document from ${describeLanguage(sourceMeta, s
 
 STRICT RULES:
 1. First check the source text for any typos, OCR artifacts, or spelling errors. Do NOT translate typos literally — translate the intended academic meaning, and list every detected typo in "typos".
-2. Use Google Search to verify the exact standard spelling and established transliteration of proper nouns (scholars, institutions, places, journals, and key philosophical/political terms), especially in non-Latin scripts (such as fa, ar, and zh). List the key verified names/terms in "verified_terms".
+2. Use Google Search (when available) to verify the exact standard spelling and established transliteration of proper nouns (scholars, institutions, places, journals, and key philosophical/political terms), especially in non-Latin scripts (such as fa, ar, and zh). List the key verified names/terms in "verified_terms".
 3. Preserve ALL Markdown structure (headings, emphasis, lists, blockquotes), image links, video URLs, and inline links verbatim.
 4. Maintain natural academic register for the target language (for Persian/fa: proper ZWNJ half-spaces / نیم‌فاصله and standard orthography; for Arabic/ar: Modern Standard Arabic / الفصحى الأكاديمية).
 5. Return ONLY a single valid JSON block wrapped in \`\`\`json ... \`\`\` with these exact keys:
@@ -151,39 +312,7 @@ ${summary || ''}
 SOURCE BODY (Markdown):
 ${body}`;
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
-
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': API_KEY,
-    },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      tools: [{ google_search: {} }],
-      generationConfig: {
-        temperature: 0.2,
-      },
-    }),
-  });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Gemini API HTTP ${response.status}: ${errText.slice(0, 500)}`);
-  }
-
-  const data = await response.json();
-  const candidate = data?.candidates?.[0];
-  const rawText = (candidate?.content?.parts ?? [])
-    .map((p) => p.text ?? '')
-    .join('\n')
-    .trim();
-
-  if (!rawText) {
-    throw new Error(`Gemini returned an empty response for target language "${targetCode}".`);
-  }
-
+  const { rawText, modelUsed, groundingSkipped } = await generateWithFallback(prompt, targetCode);
   const parsed = extractJsonBlock(rawText);
 
   return {
@@ -194,6 +323,8 @@ ${body}`;
     verifiedTerms: Array.isArray(parsed.verified_terms)
       ? parsed.verified_terms.map(String)
       : [],
+    modelUsed,
+    groundingSkipped,
   };
 }
 
@@ -241,6 +372,7 @@ async function processFile(filePath, langConfig, reportLines, createdFiles, labe
   const fileTypos = new Set();
   const fileTerms = new Set();
   const generatedForFile = [];
+  let anyGroundingSkipped = false;
 
   for (const targetMeta of targets) {
     const targetCode = String(targetMeta.code).toLowerCase();
@@ -263,6 +395,7 @@ async function processFile(filePath, langConfig, reportLines, createdFiles, labe
 
     result.typos.forEach((t) => fileTypos.add(t));
     result.verifiedTerms.forEach((t) => fileTerms.add(t));
+    if (result.groundingSkipped) anyGroundingSkipped = true;
 
     const newFrontmatter = {
       ...frontmatter,
@@ -286,7 +419,10 @@ async function processFile(filePath, langConfig, reportLines, createdFiles, labe
 
     const posixPath = outPath.split(path.sep).join('/');
     createdFiles.push(posixPath);
-    generatedForFile.push(`\`${posixPath}\` (${targetMeta.nativeName || targetCode.toUpperCase()})`);
+    const groundingNote = result.groundingSkipped ? ' · *search grounding skipped*' : '';
+    generatedForFile.push(
+      `\`${posixPath}\` (${targetMeta.nativeName || targetCode.toUpperCase()}) — model: \`${result.modelUsed}\`${groundingNote}`,
+    );
     labelsSet.add(targetMeta.reviewer_label || `lang:${targetCode}`);
   }
 
@@ -294,6 +430,10 @@ async function processFile(filePath, langConfig, reportLines, createdFiles, labe
     labelsSet.add('auto-translation');
     reportLines.push(`### Source: \`${filePath.split(path.sep).join('/')}\` (${sourceCode.toUpperCase()})`);
     reportLines.push('');
+    if (anyGroundingSkipped) {
+      reportLines.push('> **Note:** Google Search grounding was skipped for one or more languages because the fallback model rejected the `google_search` tool.');
+      reportLines.push('');
+    }
     if (fileTypos.size > 0) {
       reportLines.push('**Detected source typos (meaning translated, not literal typo):**');
       for (const typo of fileTypos) {
@@ -312,7 +452,7 @@ async function processFile(filePath, langConfig, reportLines, createdFiles, labe
     reportLines.push('');
 
     if (fileTerms.size > 0) {
-      reportLines.push('**Verified proper nouns & terminology (Google Search grounding):**');
+      reportLines.push('**Verified proper nouns & terminology:**');
       for (const term of fileTerms) {
         reportLines.push(`- ${term}`);
       }
@@ -337,7 +477,7 @@ async function main() {
   const reportLines = [
     '## Automated Academic Translation Suggestions',
     '',
-    'This **Draft Pull Request** contains machine-assisted academic translations generated from `src/data/languages.json` via Gemini with Google Search grounding.',
+    'This **Draft Pull Request** contains machine-assisted academic translations generated from `src/data/languages.json` via Gemini.',
     'All generated files are marked `status: draft` and require editorial review before merging into `main`.',
     '',
   ];
