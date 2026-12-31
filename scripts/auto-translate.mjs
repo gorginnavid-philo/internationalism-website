@@ -27,7 +27,7 @@ const FALLBACK_MODELS = [
 ];
 
 const RETRYABLE_HTTP_STATUSES = new Set([404, 429, 500, 503]);
-const EXCLUDED_MODEL_RE = /(embedding|imagen|veo|tts|aqa)/i;
+const EXCLUDED_MODEL_RE = /(embedding|imagen|image|veo|tts|audio|live|aqa|robotics|computer-use)/i;
 
 function getPrioritizedModels() {
   const candidates = [process.env.GEMINI_MODEL?.trim(), ...FALLBACK_MODELS].filter(Boolean);
@@ -168,7 +168,7 @@ async function discoverFallbackModels(alreadyTried) {
     return a.localeCompare(b);
   });
 
-  const top = filtered.slice(0, 2);
+  const top = filtered.slice(0, 4);
   console.log(`Discovered fallback candidate(s): ${top.length > 0 ? top.join(', ') : 'none'}`);
   return top;
 }
