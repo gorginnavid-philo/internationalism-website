@@ -8,9 +8,10 @@ backend:
 
 publish_mode: editorial_workflow
 
-# Uploaded small static assets (posters, cover images). Do NOT upload large MP4 videos.
-media_folder: "public/uploads"
-public_folder: "/uploads"
+# Uploaded images & posters stored directly in public/images/uploads.
+# Do NOT upload large MP4 videos — use YouTube or Vimeo URLs instead.
+media_folder: "public/images/uploads"
+public_folder: "/images/uploads"
 
 collections:
   # 1. Posts / News
@@ -32,7 +33,9 @@ collections:
           - { label: "English (EN)", value: "en" }
           - { label: "فارسی (FA)", value: "fa" }
           - { label: "العربية (AR)", value: "ar" }
-      - { name: "cover", label: "Cover Image", widget: "image", required: false }
+      - { name: "cover_image", label: "Cover Image", widget: "image", required: false }
+      - { name: "video_url", label: "Video URL (YouTube / Vimeo)", widget: "string", required: false }
+      - { name: "summary", label: "Summary", widget: "text", required: false }
       - { name: "body", label: "Body", widget: "markdown" }
 
   # 2. Working Papers / Archive
@@ -45,14 +48,6 @@ collections:
     fields:
       - { name: "title", label: "Title", widget: "string" }
       - { name: "author", label: "Author", widget: "string" }
-      - name: "language"
-        label: "Language"
-        widget: "select"
-        options:
-          - { label: "Français (FR)", value: "fr" }
-          - { label: "English (EN)", value: "en" }
-          - { label: "فارسی (FA)", value: "fa" }
-          - { label: "العربية (AR)", value: "ar" }
       - name: "axis"
         label: "Thematic Axis"
         widget: "select"
@@ -63,10 +58,19 @@ collections:
           - { label: "04 — Internationalism: Histories, Theories and Political Dilemmas", value: "04" }
           - { label: "05 — Transnational Movements and New Struggles for Life", value: "05" }
           - { label: "06 — Narratives, Affects and Radical Imaginaries of War and Peace", value: "06" }
+      - name: "language"
+        label: "Language"
+        widget: "select"
+        options:
+          - { label: "Français (FR)", value: "fr" }
+          - { label: "English (EN)", value: "en" }
+          - { label: "فارسی (FA)", value: "fa" }
+          - { label: "العربية (AR)", value: "ar" }
       - { name: "date", label: "Publication Date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { name: "pdf_link", label: "PDF Link (Optional)", widget: "string", required: false }
       - { name: "body", label: "Body", widget: "markdown" }
 
-  # 3. Speakers, 4. Site Theme & Colors, 5. Media & Video Links
+  # 3. Speakers, 4. Site Theme & Colors, 5. Media & Poster
   - name: "settings"
     label: "Site Data & Theme"
     files:
@@ -82,6 +86,14 @@ collections:
               - { name: "id", label: "ID (lowercase slug)", widget: "string" }
               - { name: "name", label: "Full Name", widget: "string" }
               - { name: "sortKey", label: "Sort Key (Surname)", widget: "string" }
+              - { name: "affiliation", label: "Affiliation", widget: "string", required: false }
+              - name: "axes"
+                label: "Thematic Axes"
+                widget: "select"
+                multiple: true
+                required: false
+                options: ["01", "02", "03", "04", "05", "06"]
+              - { name: "bio", label: "Short Bio", widget: "text", required: false }
 
       - name: "theme"
         label: "Site Theme & Colors"
@@ -110,14 +122,14 @@ collections:
               - { name: "rtlFont", label: "RTL Font (FA / AR)", widget: "string", default: "Vazirmatn" }
 
       - name: "media"
-        label: "Media & Video Links"
+        label: "Media & Poster"
         file: "src/data/media.json"
         fields:
           - name: "posterPdf"
             label: "Symposium Poster PDF Path"
             widget: "file"
             required: false
-            hint: "Path to the official poster PDF (e.g. /uploads/poster-2027.pdf)."
+            hint: "Path to the official poster PDF (e.g. /images/uploads/poster-2027.pdf)."
           - name: "hero"
             label: "Hero Visual Settings"
             widget: "object"

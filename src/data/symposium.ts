@@ -18,6 +18,9 @@ export interface Speaker {
   id: string;
   name: string;
   sortKey: string;
+  affiliation?: string;
+  axes?: string[];
+  bio?: string;
 }
 
 export interface ScheduleDay {

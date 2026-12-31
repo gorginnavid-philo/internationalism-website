@@ -1,0 +1,329 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import type { Locale } from '../data/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+const posts = (await getCollection('posts'))
+  .filter((entry) => entry.data.language === lang)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const papers = (await getCollection('papers'))
+  .filter((entry) => entry.data.language === lang)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const renderedPosts = await Promise.all(
+  posts.map(async (entry) => ({
+    entry,
+    Content: (await render(entry)).Content,
+  })),
+);
+
+const renderedPapers = await Promise.all(
+  papers.map(async (entry) => ({
+    entry,
+    Content: (await render(entry)).Content,
+  })),
+);
+
+const t =
+  lang === 'en'
+    ? {
+        metaTitle: 'News & Working Papers — Internationalism Symposium',
+        metaDesc: 'Published dispatches, announcements, and working papers from the symposium.',
+        kicker: 'Archive & Dispatches',
+        heading: 'News & Working Papers',
+        lead: 'Announcements, symposium updates, and working papers published by the research collective.',
+        backHome: '← Back to symposium',
+        postsHeading: 'Posts & News',
+        papersHeading: 'Working Papers',
+        emptyPosts: 'No dispatches published yet. New articles added via the admin panel will appear here automatically.',
+        emptyPapers: 'No working papers published yet.',
+        axisLabel: 'Axis',
+        pdfLabel: 'Download PDF',
+        videoLabel: 'Watch video',
+      }
+    : {
+        metaTitle: 'Actualités & documents de travail — Colloque Internationalisme',
+        metaDesc: 'Actualités, annonces et documents de travail publiés dans le cadre du colloque.',
+        kicker: 'Archives & publications',
+        heading: 'Actualités & documents de travail',
+        lead: 'Annonces, nouvelles du colloque et documents de travail publiés par le collectif de recherche.',
+        backHome: '← Retour au colloque',
+        postsHeading: 'Annonces & nouvelles',
+        papersHeading: 'Documents de travail',
+        emptyPosts: 'Aucune annonce publiée pour le moment. Les articles ajoutés via l’interface d’administration apparaîtront ici automatiquement.',
+        emptyPapers: 'Aucun document de travail publié pour le moment.',
+        axisLabel: 'Axe',
+        pdfLabel: 'Télécharger le PDF',
+        videoLabel: 'Voir la vidéo',
+      };
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
+---
+
+<Layout title={t.metaTitle} description={t.metaDesc} lang={lang}>
+  <section class="archive-hero">
+    <div class="container">
+      <a href={`/${lang}/`} class="back-link">{t.backHome}</a>
+      <p class="section-kicker archive-kicker">{t.kicker}</p>
+      <h1 class="archive-heading">{t.heading}</h1>
+      <p class="archive-lead">{t.lead}</p>
+    </div>
+  </section>
+
+  <section class="archive-section" aria-labelledby="archive-posts-heading">
+    <div class="container">
+      <h2 id="archive-posts-heading" class="subsection-heading">{t.postsHeading}</h2>
+
+      {
+        renderedPosts.length === 0 ? (
+          <p class="empty-state">{t.emptyPosts}</p>
+        ) : (
+          <div class="entries-list">
+            {renderedPosts.map(({ entry, Content }) => (
+              <article class="entry-card">
+                {entry.data.cover_image && (
+                  <img
+                    src={entry.data.cover_image}
+                    alt={entry.data.title}
+                    class="entry-cover"
+                    loading="lazy"
+                  />
+                )}
+                <div class="entry-body">
+                  <div class="entry-meta">
+                    <time datetime={entry.data.date.toISOString().slice(0, 10)}>
+                      {formatDate(entry.data.date)}
+                    </time>
+                    <span>·</span>
+                    <span>{entry.data.author}</span>
+                  </div>
+                  <h3 class="entry-title">{entry.data.title}</h3>
+                  {entry.data.summary && <p class="entry-summary">{entry.data.summary}</p>}
+                  <div class="entry-prose">
+                    <Content />
+                  </div>
+                  {entry.data.video_url && (
+                    <a
+                      href={entry.data.video_url}
+                      class="entry-action"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t.videoLabel} ↗
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="archive-section archive-section-alt" aria-labelledby="archive-papers-heading">
+    <div class="container">
+      <h2 id="archive-papers-heading" class="subsection-heading">{t.papersHeading}</h2>
+
+      {
+        renderedPapers.length === 0 ? (
+          <p class="empty-state">{t.emptyPapers}</p>
+        ) : (
+          <div class="entries-list">
+            {renderedPapers.map(({ entry, Content }) => (
+              <article class="entry-card">
+                <div class="entry-body">
+                  <div class="entry-meta">
+                    <span>
+                      {t.axisLabel} {entry.data.axis}
+                    </span>
+                    <span>·</span>
+                    <time datetime={entry.data.date.toISOString().slice(0, 10)}>
+                      {formatDate(entry.data.date)}
+                    </time>
+                    <span>·</span>
+                    <span>{entry.data.author}</span>
+                  </div>
+                  <h3 class="entry-title">{entry.data.title}</h3>
+                  <div class="entry-prose">
+                    <Content />
+                  </div>
+                  {entry.data.pdf_link && (
+                    <a
+                      href={entry.data.pdf_link}
+                      class="entry-action"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t.pdfLabel} ↗
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .archive-hero {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    border-block-end: 1px solid var(--color-accent);
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .back-link {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-secondary);
+    margin-block-end: 1.5rem;
+  }
+
+  .back-link:hover,
+  .back-link:focus-visible {
+    color: #fff;
+  }
+
+  .archive-kicker {
+    color: var(--color-secondary);
+  }
+
+  .archive-heading {
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+    font-weight: 600;
+    line-height: 1.08;
+    color: var(--color-surface);
+  }
+
+  .archive-lead {
+    margin-block-start: 0.85rem;
+    max-width: 60ch;
+    color: rgba(238, 210, 181, 0.9);
+  }
+
+  .archive-section {
+    padding-block: clamp(3rem, 5vw, 4.5rem);
+    background-color: var(--color-surface);
+  }
+
+  .archive-section-alt {
+    background-color: var(--color-surface-elevated);
+    border-block-start: 1px solid var(--color-accent);
+  }
+
+  .subsection-heading {
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    font-weight: 600;
+    color: var(--color-primary-dark);
+    padding-block-end: 0.65rem;
+    border-block-end: 1px solid var(--color-accent);
+    margin-block-end: 1.75rem;
+  }
+
+  .empty-state {
+    padding: 1.5rem;
+    border: 1px solid var(--color-accent-subtle);
+    background-color: var(--color-surface-elevated);
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  .entries-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .entry-card {
+    border: 1px solid var(--color-accent);
+    background-color: var(--color-surface-elevated);
+    overflow: hidden;
+  }
+
+  .entry-cover {
+    display: block;
+    width: 100%;
+    max-height: 360px;
+    object-fit: cover;
+    border-block-end: 1px solid var(--color-accent);
+  }
+
+  .entry-body {
+    padding: clamp(1.4rem, 2.8vw, 2.15rem);
+  }
+
+  .entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin-block-end: 0.6rem;
+  }
+
+  .entry-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 600;
+    line-height: 1.16;
+    color: var(--color-primary-dark);
+    margin-block-end: 0.75rem;
+  }
+
+  .entry-summary {
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: var(--color-text);
+    margin-block-end: 0.85rem;
+  }
+
+  .entry-prose {
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+    max-width: 72ch;
+  }
+
+  .entry-prose :global(p + p) {
+    margin-block-start: 0.8rem;
+  }
+
+  .entry-action {
+    display: inline-block;
+    margin-block-start: 1.1rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-primary);
+    border: 1px solid var(--color-accent);
+    padding-block: 0.45rem;
+    padding-inline: 0.85rem;
+  }
+</style>
