@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 /**
- * Auto-translates newly pushed Markdown entries in src/content/posts/ or
- * src/content/papers/ into the other 3 symposium languages (FR, EN, FA, AR)
- * using the Gemini API with Google Search grounding.
+ * Config-driven auto-translator for src/content/posts/ and src/content/papers/.
+ *
+ * Reads active target languages dynamically from src/data/languages.json
+ * (`enabled: true`, excluding the entry's source language), calls Gemini with
+ * Google Search grounding (`tools: [{ google_search: {} }]`), detects source
+ * typos instead of translating them literally, and verifies proper-noun
+ * transliterations (especially in non-Latin scripts such as fa, ar, and zh).
  *
  * Outputs:
- *   - Writes draft Markdown files (<base>-<lang>.md) with `status: draft`
- *   - Writes a Markdown summary report to process.env.REPORT_PATH (if set)
- *     containing typo notes and terminology verification notes for the Draft PR.
+ *   - Draft Markdown files (<base>-<lang>.md) marked `status: draft`
+ *   - Optional PR summary report written to process.env.REPORT_PATH
+ *   - Optional comma/newline-separated PR labels written to process.env.LABELS_PATH
  *
  * Zero external dependencies (requires Node.js 20+).
  */
@@ -15,18 +19,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ALL_LANGUAGES = ['fr', 'en', 'fa', 'ar'];
-
-const LANGUAGE_NAMES = {
-  fr: 'French (français académique)',
-  en: 'English (academic English)',
-  fa: 'Persian / Farsi (فارسی آکادمیک با رعایت نیم‌فاصله و رسم‌الخط معیار)',
-  ar: 'Arabic (العربية الفصحى الأكاديمية)',
-};
-
+const LANGUAGES_CONFIG_URL = new URL('../src/data/languages.json', import.meta.url);
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const API_KEY = process.env.GEMINI_API_KEY;
 const REPORT_PATH = process.env.REPORT_PATH || '';
+const LABELS_PATH = process.env.LABELS_PATH || '';
+
+function loadLanguages() {
+  const raw = fs.readFileSync(LANGUAGES_CONFIG_URL, 'utf8');
+  const parsed = JSON.parse(raw);
+  const all = Array.isArray(parsed.languages) ? parsed.languages : [];
+  const enabled = all.filter((entry) => entry && entry.enabled === true && entry.code);
+  const byCode = new Map(all.map((entry) => [String(entry.code).toLowerCase(), entry]));
+  return { all, enabled, byCode };
+}
 
 function parseFrontmatter(raw) {
   const normalized = raw.replace(/\r\n/g, '\n');
@@ -106,22 +112,29 @@ function extractJsonBlock(text) {
   }
 }
 
+function describeLanguage(langMeta, fallbackCode) {
+  if (!langMeta) return fallbackCode.toUpperCase();
+  return langMeta.academicPrompt || `${langMeta.name} (${langMeta.nativeName || langMeta.code})`;
+}
+
 async function callGeminiTranslate({
-  sourceLang,
-  targetLang,
+  sourceMeta,
+  sourceCode,
+  targetMeta,
+  targetCode,
   title,
   summary,
   body,
 }) {
   const prompt = `You are a senior academic translator specializing in political philosophy, critical theory, history, and internationalism.
 
-Translate the following scholarly document from ${LANGUAGE_NAMES[sourceLang]} into ${LANGUAGE_NAMES[targetLang]}.
+Translate the following scholarly document from ${describeLanguage(sourceMeta, sourceCode)} into ${describeLanguage(targetMeta, targetCode)}.
 
 STRICT RULES:
 1. First check the source text for any typos, OCR artifacts, or spelling errors. Do NOT translate typos literally — translate the intended academic meaning, and list every detected typo in "typos".
-2. Use Google Search to verify the exact standard spelling and established transliteration of proper nouns (scholars, institutions, places, journals, and key philosophical/political terms), especially when translating into Persian (fa) or Arabic (ar). List the key verified names/terms in "verified_terms".
+2. Use Google Search to verify the exact standard spelling and established transliteration of proper nouns (scholars, institutions, places, journals, and key philosophical/political terms), especially in non-Latin scripts (such as fa, ar, and zh). List the key verified names/terms in "verified_terms".
 3. Preserve ALL Markdown structure (headings, emphasis, lists, blockquotes), image links, video URLs, and inline links verbatim.
-4. For Persian (fa), use natural academic Persian with proper half-spaces (ZWNJ / نیم‌فاصله) and standard orthography. For Arabic (ar), use natural academic Modern Standard Arabic (الفصحى الأكاديمية).
+4. Maintain natural academic register for the target language (for Persian/fa: proper ZWNJ half-spaces / نیم‌فاصله and standard orthography; for Arabic/ar: Modern Standard Arabic / الفصحى الأكاديمية).
 5. Return ONLY a single valid JSON block wrapped in \`\`\`json ... \`\`\` with these exact keys:
    - "title": translated title string
    - "summary": translated summary string (empty string if source summary is empty)
@@ -168,15 +181,10 @@ ${body}`;
     .trim();
 
   if (!rawText) {
-    throw new Error(`Gemini returned an empty response for target language "${targetLang}".`);
+    throw new Error(`Gemini returned an empty response for target language "${targetCode}".`);
   }
 
   const parsed = extractJsonBlock(rawText);
-  const groundingChunks = candidate?.groundingMetadata?.groundingChunks ?? [];
-  const sources = groundingChunks
-    .map((chunk) => chunk?.web?.uri)
-    .filter(Boolean)
-    .slice(0, 5);
 
   return {
     title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim() : title,
@@ -186,16 +194,17 @@ ${body}`;
     verifiedTerms: Array.isArray(parsed.verified_terms)
       ? parsed.verified_terms.map(String)
       : [],
-    sources,
   };
 }
 
-function getBaseStem(filePath) {
+function getBaseStem(filePath, knownCodes) {
   const stem = path.basename(filePath, '.md');
-  return stem.replace(/-(fr|en|fa|ar)$/i, '');
+  const escaped = knownCodes.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  if (!escaped) return stem;
+  return stem.replace(new RegExp(`-(${escaped})$`, 'i'), '');
 }
 
-async function processFile(filePath, reportLines, createdFiles) {
+async function processFile(filePath, langConfig, reportLines, createdFiles, labelsSet) {
   if (!filePath.endsWith('.md') || !fs.existsSync(filePath)) {
     return;
   }
@@ -203,38 +212,50 @@ async function processFile(filePath, reportLines, createdFiles) {
   const raw = fs.readFileSync(filePath, 'utf8');
   const { frontmatter, body, keyOrder } = parseFrontmatter(raw);
 
-  // Skip already-translated draft files to prevent recursion.
   if (frontmatter.translated_from) {
     console.log(`Skipping translated file: ${filePath}`);
     return;
   }
 
-  const sourceLang = String(frontmatter.language || 'fr').toLowerCase();
-  if (!ALL_LANGUAGES.includes(sourceLang)) {
-    console.log(`Skipping ${filePath}: unsupported language "${sourceLang}".`);
+  const sourceCode = String(frontmatter.language || 'fr').toLowerCase();
+  const sourceMeta = langConfig.byCode.get(sourceCode);
+  if (!sourceMeta) {
+    console.log(`Skipping ${filePath}: language "${sourceCode}" not found in languages.json.`);
+    return;
+  }
+
+  const knownCodes = langConfig.all.map((l) => String(l.code).toLowerCase());
+  const targets = langConfig.enabled.filter(
+    (entry) => String(entry.code).toLowerCase() !== sourceCode,
+  );
+
+  if (targets.length === 0) {
+    console.log(`No enabled target languages for ${filePath}.`);
     return;
   }
 
   const dir = path.dirname(filePath);
-  const baseStem = getBaseStem(filePath);
+  const baseStem = getBaseStem(filePath, knownCodes);
   const sourceBasename = path.basename(filePath);
-  const targets = ALL_LANGUAGES.filter((l) => l !== sourceLang);
 
   const fileTypos = new Set();
   const fileTerms = new Set();
   const generatedForFile = [];
 
-  for (const targetLang of targets) {
-    const outPath = path.join(dir, `${baseStem}-${targetLang}.md`);
+  for (const targetMeta of targets) {
+    const targetCode = String(targetMeta.code).toLowerCase();
+    const outPath = path.join(dir, `${baseStem}-${targetCode}.md`);
     if (fs.existsSync(outPath)) {
       console.log(`Skipping existing translation: ${outPath}`);
       continue;
     }
 
-    console.log(`Translating ${filePath} (${sourceLang} -> ${targetLang})...`);
+    console.log(`Translating ${filePath} (${sourceCode} -> ${targetCode})...`);
     const result = await callGeminiTranslate({
-      sourceLang,
-      targetLang,
+      sourceMeta,
+      sourceCode,
+      targetMeta,
+      targetCode,
       title: frontmatter.title || baseStem,
       summary: frontmatter.summary || '',
       body,
@@ -246,7 +267,7 @@ async function processFile(filePath, reportLines, createdFiles) {
     const newFrontmatter = {
       ...frontmatter,
       title: result.title,
-      language: targetLang,
+      language: targetCode,
       status: 'draft',
       translated_from: sourceBasename,
     };
@@ -255,9 +276,7 @@ async function processFile(filePath, reportLines, createdFiles) {
       newFrontmatter.summary = result.summary;
     }
 
-    const preferredOrder = [
-      ...new Set([...keyOrder, 'status', 'translated_from']),
-    ];
+    const preferredOrder = [...new Set([...keyOrder, 'status', 'translated_from'])];
 
     fs.writeFileSync(
       outPath,
@@ -267,11 +286,13 @@ async function processFile(filePath, reportLines, createdFiles) {
 
     const posixPath = outPath.split(path.sep).join('/');
     createdFiles.push(posixPath);
-    generatedForFile.push(`\`${posixPath}\` (${targetLang.toUpperCase()})`);
+    generatedForFile.push(`\`${posixPath}\` (${targetMeta.nativeName || targetCode.toUpperCase()})`);
+    labelsSet.add(targetMeta.reviewer_label || `lang:${targetCode}`);
   }
 
   if (generatedForFile.length > 0) {
-    reportLines.push(`### Source: \`${filePath.split(path.sep).join('/')}\` (${sourceLang.toUpperCase()})`);
+    labelsSet.add('auto-translation');
+    reportLines.push(`### Source: \`${filePath.split(path.sep).join('/')}\` (${sourceCode.toUpperCase()})`);
     reportLines.push('');
     if (fileTypos.size > 0) {
       reportLines.push('**Detected source typos (meaning translated, not literal typo):**');
@@ -312,22 +333,29 @@ async function main() {
     process.exit(1);
   }
 
+  const langConfig = loadLanguages();
   const reportLines = [
     '## Automated Academic Translation Suggestions',
     '',
-    'This **Draft Pull Request** contains machine-assisted academic translations generated via Gemini with Google Search grounding.',
+    'This **Draft Pull Request** contains machine-assisted academic translations generated from `src/data/languages.json` via Gemini with Google Search grounding.',
     'All generated files are marked `status: draft` and require editorial review before merging into `main`.',
     '',
   ];
   const createdFiles = [];
+  const labelsSet = new Set();
 
   for (const filePath of inputFiles) {
-    await processFile(filePath, reportLines, createdFiles);
+    await processFile(filePath, langConfig, reportLines, createdFiles, labelsSet);
   }
 
   if (REPORT_PATH) {
     fs.mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
     fs.writeFileSync(REPORT_PATH, reportLines.join('\n'), 'utf8');
+  }
+
+  if (LABELS_PATH) {
+    fs.mkdirSync(path.dirname(LABELS_PATH), { recursive: true });
+    fs.writeFileSync(LABELS_PATH, [...labelsSet].join('\n'), 'utf8');
   }
 
   console.log(`Created ${createdFiles.length} translation draft file(s).`);

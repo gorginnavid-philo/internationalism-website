@@ -1,0 +1,58 @@
+{
+  "languages": [
+    {
+      "code": "fr",
+      "name": "French",
+      "nativeName": "Français",
+      "dir": "ltr",
+      "enabled": true,
+      "reviewer_label": "lang:fr",
+      "academicPrompt": "French (français académique)"
+    },
+    {
+      "code": "en",
+      "name": "English",
+      "nativeName": "English",
+      "dir": "ltr",
+      "enabled": true,
+      "reviewer_label": "lang:en",
+      "academicPrompt": "English (academic English)"
+    },
+    {
+      "code": "fa",
+      "name": "Persian",
+      "nativeName": "فارسی",
+      "dir": "rtl",
+      "enabled": true,
+      "reviewer_label": "lang:fa",
+      "academicPrompt": "Persian / Farsi (فارسی آکادمیک با رعایت نیم‌فاصله و رسم‌الخط معیار)"
+    },
+    {
+      "code": "ar",
+      "name": "Arabic",
+      "nativeName": "العربية",
+      "dir": "rtl",
+      "enabled": true,
+      "reviewer_label": "lang:ar",
+      "academicPrompt": "Arabic (العربية الفصحى الأكاديمية)"
+    },
+    {
+      "code": "es",
+      "name": "Spanish",
+      "nativeName": "Español",
+      "dir": "ltr",
+      "enabled": false,
+      "reviewer_label": "lang:es",
+      "academicPrompt": "Spanish (español académico)"
+    },
+    {
+      "code": "zh",
+      "name": "Chinese",
+      "nativeName": "中文",
+      "dir": "ltr",
+      "enabled": false,
+      "reviewer_label": "lang:zh",
+      "academicPrompt": "Simplified Chinese (学术中文, verifying standard transliterations of Western/Middle Eastern proper nouns)"
+    }
+  ]
+}

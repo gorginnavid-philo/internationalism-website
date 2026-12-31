@@ -7,6 +7,7 @@ on:
     paths:
       - "src/content/posts/**/*.md"
       - "src/content/papers/**/*.md"
+      - "src/data/languages.json"
 
 permissions:
   contents: write
@@ -47,11 +48,12 @@ jobs:
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Generate translations with Gemini + Google Search grounding
+      - name: Generate translations from src/data/languages.json
         if: steps.changed.outputs.has_files == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           REPORT_PATH: /tmp/translation-report.md
+          LABELS_PATH: /tmp/translation-labels.txt
           CHANGED_FILES: ${{ steps.changed.outputs.files }}
         shell: bash
         run: |
@@ -69,7 +71,7 @@ jobs:
             echo "created=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Commit drafts and open Draft Pull Request
+      - name: Commit drafts and open labeled Draft Pull Request
         if: steps.drafts.outputs.created == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -88,9 +90,23 @@ jobs:
             echo "Automated draft translations generated for review." > "$BODY_FILE"
           fi
 
+          LABEL_ARGS=()
+          if [ -f /tmp/translation-labels.txt ]; then
+            while IFS= read -r LABEL; do
+              [ -z "$LABEL" ] && continue
+              if [ "$LABEL" = "auto-translation" ]; then
+                gh label create "$LABEL" --color "7A1818" --description "Automated AI draft translation" --force || true
+              else
+                gh label create "$LABEL" --color "D9A773" --description "Translation review needed ($LABEL)" --force || true
+              fi
+              LABEL_ARGS+=(--label "$LABEL")
+            done < /tmp/translation-labels.txt
+          fi
+
           gh pr create \
             --draft \
             --base main \
             --head "$BRANCH" \
-            --title "Suggested translations (FR/EN/FA/AR) — review required" \
-            --body-file "$BODY_FILE"
+            --title "Suggested translations — review required" \
+            --body-file "$BODY_FILE" \
+            "${LABEL_ARGS[@]}"

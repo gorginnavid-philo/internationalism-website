@@ -6,8 +6,11 @@ export interface Env {
   ASSETS: AssetsBinding;
   GITHUB_CLIENT_ID: string;
   GITHUB_CLIENT_SECRET: string;
+  /** Optional token for higher GitHub API rate limits (never exposed). */
+  GITHUB_TOKEN?: string;
 }
 
+const GITHUB_REPO = 'gorginnavid-philo/internationalism-website';
 const STATE_COOKIE_NAME = 'decap_oauth_state';
 
 function parseCookie(header: string | null, name: string): string | null {
@@ -162,6 +165,81 @@ async function handleCallback(request: Request, env: Env): Promise<Response> {
   }
 }
 
+interface GitHubPullRequest {
+  draft?: boolean;
+  head?: { ref?: string };
+  labels?: Array<{ name?: string }>;
+}
+
+async function handleNotifications(env: Env): Promise<Response> {
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'internationalism-hub-notifications',
+  };
+
+  if (env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  }
+
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${GITHUB_REPO}/pulls?state=open&per_page=100`,
+      { headers },
+    );
+
+    if (!res.ok) {
+      return new Response(JSON.stringify({ total: 0, byLang: {} }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'public, max-age=60',
+        },
+      });
+    }
+
+    const prs = (await res.json()) as GitHubPullRequest[];
+    const byLang: Record<string, number> = {};
+    let total = 0;
+
+    for (const pr of prs) {
+      const labelNames = (pr.labels ?? [])
+        .map((l) => String(l?.name ?? '').toLowerCase())
+        .filter(Boolean);
+      const isAutoTranslation =
+        labelNames.includes('auto-translation') ||
+        (Boolean(pr.draft) && String(pr.head?.ref ?? '').startsWith('translations/auto-'));
+
+      if (!isAutoTranslation) continue;
+      total += 1;
+
+      for (const name of labelNames) {
+        if (name.startsWith('lang:')) {
+          const code = name.slice(5);
+          if (code) {
+            byLang[code] = (byLang[code] ?? 0) + 1;
+          }
+        }
+      }
+    }
+
+    return new Response(JSON.stringify({ total, byLang }), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=60',
+      },
+    });
+  } catch {
+    return new Response(JSON.stringify({ total: 0, byLang: {} }), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=60',
+      },
+    });
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -172,6 +250,10 @@ export default {
 
     if (request.method === 'GET' && url.pathname === '/api/callback') {
       return handleCallback(request, env);
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/notifications') {
+      return handleNotifications(env);
     }
 
     return env.ASSETS.fetch(request);
