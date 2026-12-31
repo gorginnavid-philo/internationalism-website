@@ -18,40 +18,76 @@ collections:
   # 1. Posts / News
   - name: "posts"
     label: "Posts / News"
+    description: "Publish announcements, symposium updates, and news dispatches shown on the homepage and in /fr/posts/ and /en/posts/. | Publiez des annonces et actualités affichées sur l’accueil et dans les archives."
     folder: "src/content/posts"
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     summary: "{{title}} ({{language}} · {{date}})"
     fields:
-      - { name: "title", label: "Title", widget: "string" }
-      - { name: "date", label: "Date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-      - { name: "author", label: "Author", widget: "string" }
+      - name: "title"
+        label: "Title"
+        widget: "string"
+        hint: "Short headline shown on the card and at the top of the article."
+      - name: "date"
+        label: "Date"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        hint: "Publication date (YYYY-MM-DD). Newer dates appear first."
+      - name: "author"
+        label: "Author"
+        widget: "string"
+        hint: "Author or editorial team name (e.g., Organizing Committee)."
       - name: "language"
         label: "Language"
         widget: "select"
+        hint: "Choose fr, en, fa, or ar — determines which language version displays this post."
         options:
           - { label: "Français (FR)", value: "fr" }
           - { label: "English (EN)", value: "en" }
           - { label: "فارسی (FA)", value: "fa" }
           - { label: "العربية (AR)", value: "ar" }
-      - { name: "cover_image", label: "Cover Image", widget: "image", required: false }
-      - { name: "video_url", label: "Video URL (YouTube / Vimeo)", widget: "string", required: false }
-      - { name: "summary", label: "Summary", widget: "text", required: false }
-      - { name: "body", label: "Body", widget: "markdown" }
+      - name: "cover_image"
+        label: "Cover Image"
+        widget: "image"
+        required: false
+        hint: "Drag and drop an image here (recommended: JPG/WebP under 1MB)."
+      - name: "video_url"
+        label: "Video URL (YouTube / Vimeo)"
+        widget: "string"
+        required: false
+        hint: "Optional YouTube or Vimeo link. Do not upload MP4 files directly."
+      - name: "summary"
+        label: "Summary"
+        widget: "text"
+        required: false
+        hint: "Optional 1–2 sentence preview displayed on the homepage card."
+      - name: "body"
+        label: "Body (Article Content)"
+        widget: "markdown"
+        hint: "Write the full text here. Use the toolbar above to add headings, bold/italic text, links, lists, and inline images."
 
   # 2. Working Papers / Archive
   - name: "papers"
     label: "Working Papers / Archive"
+    description: "Manage working papers, research texts, and archival documents listed under /fr/posts/ and /en/posts/. | Gérez les documents de travail et archives de recherche affichés dans la rubrique archives."
     folder: "src/content/papers"
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     summary: "{{title}} ({{language}} · Axis {{axis}})"
     fields:
-      - { name: "title", label: "Title", widget: "string" }
-      - { name: "author", label: "Author", widget: "string" }
+      - name: "title"
+        label: "Title"
+        widget: "string"
+        hint: "Full title of the working paper or archival document."
+      - name: "author"
+        label: "Author"
+        widget: "string"
+        hint: "Name(s) of the author(s)."
       - name: "axis"
         label: "Thematic Axis"
         widget: "select"
+        hint: "Select the symposium axis (01–06) this paper belongs to."
         options:
           - { label: "01 — Imperial Architectures and the Global Conjuncture of War", value: "01" }
           - { label: "02 — Geographies, Infrastructures and Technologies of Warfare", value: "02" }
@@ -62,73 +98,109 @@ collections:
       - name: "language"
         label: "Language"
         widget: "select"
+        hint: "Choose fr, en, fa, or ar — determines which language archive lists this paper."
         options:
           - { label: "Français (FR)", value: "fr" }
           - { label: "English (EN)", value: "en" }
           - { label: "فارسی (FA)", value: "fa" }
           - { label: "العربية (AR)", value: "ar" }
-      - { name: "date", label: "Publication Date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-      - { name: "pdf_link", label: "PDF Link (Optional)", widget: "string", required: false }
-      - { name: "body", label: "Body", widget: "markdown" }
+      - name: "date"
+        label: "Publication Date"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        hint: "Date of publication or submission (YYYY-MM-DD)."
+      - name: "pdf_link"
+        label: "PDF Link (Optional)"
+        widget: "string"
+        required: false
+        hint: "Optional link to a downloadable PDF (e.g., /images/uploads/paper.pdf or an external repository URL)."
+      - name: "body"
+        label: "Body (Abstract / Full Text)"
+        widget: "markdown"
+        hint: "Write the abstract or full paper text. Use the toolbar above to add headings, links, bold text, blockquotes, and inline images."
 
   # 3. Custom Pages Builder
   - name: "pages"
     label: "Pages"
+    description: "Create standalone pages that publish automatically at /fr/<slug>/ or /en/<slug>/. | Créez des pages autonomes publiées automatiquement sur /fr/<slug>/ ou /en/<slug>/."
     folder: "src/content/pages"
     create: true
     slug: "{{language}}-{{slug}}"
     summary: "{{title}} (/{{language}}/{{slug}}/)"
     fields:
-      - { name: "title", label: "Page Title", widget: "string" }
-      - { name: "slug", label: "URL Slug (lowercase, hyphens only)", widget: "string", pattern: ["^[a-z0-9-]+$", "Use lowercase letters, numbers, and hyphens only."] }
+      - name: "title"
+        label: "Page Title"
+        widget: "string"
+        hint: "Main heading displayed in the crimson header banner and browser tab."
+      - name: "slug"
+        label: "URL Slug"
+        widget: "string"
+        pattern: ["^[a-z0-9-]+$", "Use lowercase letters, numbers, and hyphens only."]
+        hint: "URL path using lowercase letters, numbers, and hyphens only (e.g., program or call-for-papers)."
       - name: "language"
         label: "Language"
         widget: "select"
+        hint: "Choose fr, en, fa, or ar — sets the page prefix (e.g., /fr/slug/)."
         options:
           - { label: "Français (FR)", value: "fr" }
           - { label: "English (EN)", value: "en" }
           - { label: "فارسی (FA)", value: "fa" }
           - { label: "العربية (AR)", value: "ar" }
-      - { name: "cover_image", label: "Cover Image", widget: "image", required: false }
-      - { name: "body", label: "Page Content", widget: "markdown" }
+      - name: "cover_image"
+        label: "Cover Image"
+        widget: "image"
+        required: false
+        hint: "Drag and drop an image here (recommended: JPG/WebP under 1MB)."
+      - name: "body"
+        label: "Body (Page Content)"
+        widget: "markdown"
+        hint: "Write the page content here. Use the toolbar above to add headings, links, bold text, lists, and inline images."
 
   # 4. Site Structure, Data & Theme
   - name: "settings"
     label: "Site Structure & Theme"
+    description: "Safely manage the top menu, homepage section order, speaker directory, colors, fonts, and media links without editing code. | Gérez le menu, l’ordre des sections, les intervenant·es, les couleurs, les polices et les médias sans toucher au code."
     files:
       - name: "navigation"
         label: "Navigation Menu"
+        description: "Add, rename, reorder, or hide links in the top header bar for FR and EN. | Ajoutez, renommez, réorganisez ou masquez les liens du menu principal."
         file: "src/data/navigation.json"
         fields:
           - name: "fr"
             label: "French Menu (FR)"
             widget: "list"
             summary: "{{fields.label}} → {{fields.url}} ({{fields.visible}})"
+            hint: "Drag items to reorder the French navigation bar."
             fields:
-              - { name: "label", label: "Label", widget: "string" }
-              - { name: "url", label: "URL (e.g. #axes or /fr/posts/)", widget: "string" }
-              - { name: "visible", label: "Visible", widget: "boolean", default: true }
+              - { name: "label", label: "Label", widget: "string", hint: "Short text displayed in the header menu (e.g., Axes)." }
+              - { name: "url", label: "URL", widget: "string", hint: "Section anchor (e.g., #axes) or full path with trailing slash (e.g., /fr/posts/)." }
+              - { name: "visible", label: "Visible", widget: "boolean", default: true, hint: "Turn off to temporarily hide this link without deleting it." }
           - name: "en"
             label: "English Menu (EN)"
             widget: "list"
             summary: "{{fields.label}} → {{fields.url}} ({{fields.visible}})"
+            hint: "Drag items to reorder the English navigation bar."
             fields:
-              - { name: "label", label: "Label", widget: "string" }
-              - { name: "url", label: "URL (e.g. #axes or /en/posts/)", widget: "string" }
-              - { name: "visible", label: "Visible", widget: "boolean", default: true }
+              - { name: "label", label: "Label", widget: "string", hint: "Short text displayed in the header menu (e.g., Speakers)." }
+              - { name: "url", label: "URL", widget: "string", hint: "Section anchor (e.g., #speakers) or full path with trailing slash (e.g., /en/posts/)." }
+              - { name: "visible", label: "Visible", widget: "boolean", default: true, hint: "Turn off to temporarily hide this link without deleting it." }
 
       - name: "homepage_layout"
         label: "Homepage Layout"
+        description: "Drag homepage sections to reorder them, hide/show blocks, or override headings. | Réorganisez, masquez ou renommez les sections de la page d’accueil."
         file: "src/data/homepage_layout.json"
         fields:
           - name: "sections"
-            label: "Homepage Sections (drag to reorder)"
+            label: "Homepage Sections"
             widget: "list"
             summary: "{{fields.id}} (enabled: {{fields.enabled}})"
+            hint: "Drag sections up or down to change their vertical order on the homepage."
             fields:
               - name: "id"
                 label: "Section"
                 widget: "select"
+                hint: "Choose which homepage block this entry controls."
                 options:
                   - { label: "Hero Banner", value: "hero" }
                   - { label: "Presentation / Argument", value: "presentation" }
@@ -137,78 +209,87 @@ collections:
                   - { label: "Posts / News", value: "posts" }
                   - { label: "Media & Poster", value: "media" }
                   - { label: "Practical Information", value: "practical_info" }
-              - { name: "enabled", label: "Enabled", widget: "boolean", default: true }
-              - { name: "custom_title_fr", label: "Custom Title (FR, optional)", widget: "string", required: false }
-              - { name: "custom_title_en", label: "Custom Title (EN, optional)", widget: "string", required: false }
+              - { name: "enabled", label: "Enabled", widget: "boolean", default: true, hint: "Turn off to hide this section from the live homepage." }
+              - { name: "custom_title_fr", label: "Custom Title (FR, optional)", widget: "string", required: false, hint: "Leave blank to use the default French section heading." }
+              - { name: "custom_title_en", label: "Custom Title (EN, optional)", widget: "string", required: false, hint: "Leave blank to use the default English section heading." }
 
       - name: "speakers"
         label: "Speakers"
+        description: "Maintain the confirmed speakers list displayed alphabetically on the symposium page. | Gérez la liste des intervenant·es affichée par ordre alphabétique."
         file: "src/data/speakers.json"
         fields:
           - name: "items"
             label: "Speakers List"
             widget: "list"
             summary: "{{fields.name}}"
+            hint: "Add or edit confirmed speakers. They are sorted automatically by surname."
             fields:
-              - { name: "id", label: "ID (lowercase slug)", widget: "string" }
-              - { name: "name", label: "Full Name", widget: "string" }
-              - { name: "sortKey", label: "Sort Key (Surname)", widget: "string" }
-              - { name: "affiliation", label: "Affiliation", widget: "string", required: false }
+              - { name: "id", label: "ID (lowercase slug)", widget: "string", hint: "Unique lowercase identifier with hyphens (e.g., etienne-balibar)." }
+              - { name: "name", label: "Full Name", widget: "string", hint: "Display name with exact accents and spelling." }
+              - { name: "sortKey", label: "Sort Key (Surname)", widget: "string", hint: "Surname used for alphabetical ordering (e.g., Balibar)." }
+              - { name: "affiliation", label: "Affiliation", widget: "string", required: false, hint: "Optional university, laboratory, or institution." }
               - name: "axes"
                 label: "Thematic Axes"
                 widget: "select"
                 multiple: true
                 required: false
+                hint: "Optional symposium axis number(s) associated with this speaker."
                 options: ["01", "02", "03", "04", "05", "06"]
-              - { name: "bio", label: "Short Bio", widget: "text", required: false }
+              - { name: "bio", label: "Short Bio", widget: "text", required: false, hint: "Optional brief biography (2–4 sentences)." }
 
       - name: "theme"
         label: "Site Theme & Colors"
+        description: "Update the global color palette and Google Fonts used across the entire site. | Modifiez la palette de couleurs et les polices globales du site."
         file: "src/data/theme.json"
         fields:
           - name: "colors"
             label: "Color Palette"
             widget: "object"
+            hint: "Keep strong contrast between background colors and text colors for readability."
             fields:
-              - { name: "primary", label: "Primary (Deep Burgundy)", widget: "color", default: "#7A1818" }
-              - { name: "primaryRich", label: "Primary Accent (Rich Crimson)", widget: "color", default: "#8C1D18" }
-              - { name: "primaryDark", label: "Primary Dark (Text on Ochre)", widget: "color", default: "#631212" }
-              - { name: "secondary", label: "Secondary Band (Sand-Ochre)", widget: "color", default: "#EED2B5" }
-              - { name: "secondarySoft", label: "Secondary Soft (Hover Tint)", widget: "color", default: "#F5E5D3" }
-              - { name: "surface", label: "Neutral Surface (Ivory)", widget: "color", default: "#FAF6F0" }
-              - { name: "surfaceElevated", label: "Elevated Surface (Paper White)", widget: "color", default: "#FFFDF9" }
-              - { name: "text", label: "Body Text (Charcoal)", widget: "color", default: "#1E1B18" }
-              - { name: "textMuted", label: "Muted Body Text", widget: "color", default: "#554A42" }
-              - { name: "accent", label: "Rules & Borders (Warm Gold)", widget: "color", default: "#D9A773" }
+              - { name: "primary", label: "Primary (Deep Burgundy)", widget: "color", default: "#7A1818", hint: "Main header, hero background, and primary accent color." }
+              - { name: "primaryRich", label: "Primary Accent (Rich Crimson)", widget: "color", default: "#8C1D18", hint: "Mid-tone crimson used in the hero gradient." }
+              - { name: "primaryDark", label: "Primary Dark (Text on Ochre)", widget: "color", default: "#631212", hint: "Dark crimson ink for headings and footer background." }
+              - { name: "secondary", label: "Secondary Band (Sand-Ochre)", widget: "color", default: "#EED2B5", hint: "Highlight band for practical info and hero ledger card." }
+              - { name: "secondarySoft", label: "Secondary Soft (Hover Tint)", widget: "color", default: "#F5E5D3", hint: "Subtle hover tint on cards and speaker rows." }
+              - { name: "surface", label: "Neutral Surface (Ivory)", widget: "color", default: "#FAF6F0", hint: "Main light page background." }
+              - { name: "surfaceElevated", label: "Elevated Surface (Paper White)", widget: "color", default: "#FFFDF9", hint: "Background for alternating sections and cards." }
+              - { name: "text", label: "Body Text (Charcoal)", widget: "color", default: "#1E1B18", hint: "Primary body text color on light surfaces." }
+              - { name: "textMuted", label: "Muted Body Text", widget: "color", default: "#554A42", hint: "Secondary text color for captions and summaries." }
+              - { name: "accent", label: "Rules & Borders (Warm Gold)", widget: "color", default: "#D9A773", hint: "Thin 1px editorial rules, frames, and dividers." }
           - name: "typography"
             label: "Typography"
             widget: "object"
+            hint: "Enter exact Google Fonts family names."
             fields:
-              - { name: "serifFont", label: "Display Serif Font", widget: "string", default: "Cormorant Garamond" }
-              - { name: "sansFont", label: "Body Sans Font", widget: "string", default: "Inter" }
-              - { name: "rtlFont", label: "RTL Font (FA / AR)", widget: "string", default: "Vazirmatn" }
+              - { name: "serifFont", label: "Display Serif Font", widget: "string", default: "Cormorant Garamond", hint: "Used for headings and titles (e.g., Cormorant Garamond)." }
+              - { name: "sansFont", label: "Body Sans Font", widget: "string", default: "Inter", hint: "Used for body text and navigation (e.g., Inter)." }
+              - { name: "rtlFont", label: "RTL Font (FA / AR)", widget: "string", default: "Vazirmatn", hint: "Used for Persian and Arabic pages (e.g., Vazirmatn)." }
 
       - name: "media"
         label: "Media & Poster"
+        description: "Manage the official poster PDF, hero visual motif settings, and YouTube/Vimeo links. | Gérez l’affiche PDF, le motif d’arrière-plan et les liens vidéo."
         file: "src/data/media.json"
         fields:
           - name: "posterPdf"
             label: "Symposium Poster PDF Path"
             widget: "file"
             required: false
-            hint: "Path to the official poster PDF (e.g. /images/uploads/poster-2027.pdf)."
+            hint: "Upload or select the official poster PDF (saved under /images/uploads/)."
           - name: "hero"
             label: "Hero Visual Settings"
             widget: "object"
+            hint: "Controls the background styling behind the main symposium title."
             fields:
-              - { name: "showTypographicMotif", label: "Show Repeating Multilingual Motif", widget: "boolean", default: true }
-              - { name: "motifOpacity", label: "Motif Opacity (0.04–0.07 recommended)", widget: "number", value_type: "float", min: 0, max: 0.2, step: 0.005, default: 0.055 }
-              - { name: "backgroundImage", label: "Optional Hero Background Image", widget: "image", required: false }
-              - { name: "backgroundImageAlt", label: "Hero Background Image Alt Text", widget: "string", required: false }
+              - { name: "showTypographicMotif", label: "Show Repeating Multilingual Motif", widget: "boolean", default: true, hint: "Toggle the subtle repeating multilingual text pattern in the hero." }
+              - { name: "motifOpacity", label: "Motif Opacity", widget: "number", value_type: "float", min: 0, max: 0.2, step: 0.005, default: 0.055, hint: "Recommended range: 0.04 to 0.07 so the title stays crisp and readable." }
+              - { name: "backgroundImage", label: "Optional Hero Background Image", widget: "image", required: false, hint: "Drag and drop an image here (recommended: JPG/WebP under 1MB)." }
+              - { name: "backgroundImageAlt", label: "Hero Background Image Alt Text", widget: "string", required: false, hint: "Short accessibility description for screen readers." }
           - name: "videos"
             label: "Video Links (YouTube / Vimeo URLs only)"
             widget: "object"
+            hint: "Paste full YouTube or Vimeo links only — never upload large MP4 files."
             fields:
-              - { name: "teaserUrl", label: "Teaser Video URL", widget: "string", required: false }
-              - { name: "keynoteUrl", label: "Keynote Recording URL", widget: "string", required: false }
-              - { name: "archivePlaylistUrl", label: "Archive Playlist URL", widget: "string", required: false }
+              - { name: "teaserUrl", label: "Teaser Video URL", widget: "string", required: false, hint: "Optional YouTube or Vimeo link for the symposium teaser." }
+              - { name: "keynoteUrl", label: "Keynote Recording URL", widget: "string", required: false, hint: "Optional YouTube or Vimeo link for the keynote session." }
+              - { name: "archivePlaylistUrl", label: "Archive Playlist URL", widget: "string", required: false, hint: "Optional YouTube or Vimeo playlist URL for recorded sessions." }
