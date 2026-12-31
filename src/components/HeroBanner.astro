@@ -61,21 +61,21 @@ const hasBgImage = Boolean(media.hero.backgroundImage);
 
       <aside class="hero-poster-card" aria-label={copy.hero.eyebrow}>
         <div class="card-band">
-          <span class="card-label">{lang === 'fr' ? 'Dates' : 'Dates'}</span>
+          <span class="card-label">{copy.hero.datesLabel}</span>
           <p class="card-date">{copy.hero.dates}</p>
         </div>
 
         <div class="card-divider"></div>
 
         <div class="card-band">
-          <span class="card-label">{lang === 'fr' ? 'Lieu' : 'Venue'}</span>
+          <span class="card-label">{copy.hero.venueLabel}</span>
           <p class="card-text">{copy.hero.venueShort}</p>
         </div>
 
         <div class="card-divider"></div>
 
         <div class="card-band">
-          <span class="card-label">{lang === 'fr' ? 'Langues & Accès' : 'Languages & Admission'}</span>
+          <span class="card-label">{copy.hero.languagesLabel}</span>
           <p class="card-text">{copy.hero.languagesBadge}</p>
           <p class="card-subtext">{copy.hero.admissionShort}</p>
         </div>

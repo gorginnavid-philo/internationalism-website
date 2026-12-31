@@ -293,3 +293,250 @@ collections:
               - { name: "teaserUrl", label: "Teaser Video URL", widget: "string", required: false, hint: "Optional YouTube or Vimeo link for the symposium teaser." }
               - { name: "keynoteUrl", label: "Keynote Recording URL", widget: "string", required: false, hint: "Optional YouTube or Vimeo link for the keynote session." }
               - { name: "archivePlaylistUrl", label: "Archive Playlist URL", widget: "string", required: false, hint: "Optional YouTube or Vimeo playlist URL for recorded sessions." }
+
+  # 5. Symposium Content (FR / EN)
+  - name: "symposium_content"
+    label: "Symposium Content (FR/EN)"
+    description: "Edit every heading, paragraph, thematic axis, date, venue detail, and footer label for the French and English symposium pages. | Modifiez tous les textes, axes thématiques, dates, lieu et infos pratiques du colloque (FR et EN)."
+    files:
+      - name: "content_fr"
+        label: "Contenu du colloque — Français (FR)"
+        description: "All texts displayed on / and /fr/. | Tous les textes affichés sur / et /fr/."
+        file: "src/data/content_fr.json"
+        fields:
+          - { name: "metaTitle", label: "Browser Tab Title (SEO)", widget: "string", hint: "Shown in browser tabs and search results." }
+          - { name: "metaDescription", label: "Meta Description (SEO)", widget: "text", hint: "Short 1–2 sentence summary for search engines." }
+          - { name: "brandTitle", label: "Header Brand Title", widget: "string", hint: "Displayed next to the monogram in the top bar." }
+          - name: "nav"
+            label: "Navigation Accessibility Labels"
+            widget: "object"
+            fields:
+              - { name: "menuLabel", label: "Main Menu ARIA Label", widget: "string", hint: "Screen-reader label for the top menu." }
+              - { name: "langLabel", label: "Language Switcher ARIA Label", widget: "string", hint: "Screen-reader label for the FR/EN switcher." }
+          - name: "hero"
+            label: "Hero Banner"
+            widget: "object"
+            hint: "Top crimson poster banner."
+            fields:
+              - { name: "eyebrow", label: "Eyebrow Label", widget: "string", hint: "Small uppercase label above the main title." }
+              - { name: "titleMain", label: "Main Title", widget: "string", hint: "Large display title (e.g., Internationalisme)." }
+              - { name: "titleSub", label: "Subtitle", widget: "string", hint: "Italic subtitle below the gold rule." }
+              - { name: "datesLabel", label: "Card Label: Dates", widget: "string", hint: "Small heading above the dates on the sand card." }
+              - { name: "dates", label: "Dates", widget: "string", hint: "e.g., 5–6 février 2027." }
+              - { name: "venueLabel", label: "Card Label: Venue", widget: "string", hint: "Small heading above the venue on the sand card." }
+              - { name: "venueShort", label: "Venue (Short Summary)", widget: "string", hint: "Single-line venue summary in the hero card." }
+              - { name: "languagesLabel", label: "Card Label: Languages & Access", widget: "string", hint: "Small heading above languages and admission." }
+              - { name: "languagesBadge", label: "Working Languages Line", widget: "string", hint: "e.g., Interventions en français et en anglais (FR/EN)." }
+              - { name: "admissionShort", label: "Admission Line", widget: "string", hint: "e.g., Entrée libre dans la limite des places disponibles." }
+              - { name: "ctaAxes", label: "Primary Button Text", widget: "string", hint: "Button linking to #axes." }
+              - { name: "ctaPractical", label: "Secondary Button Text", widget: "string", hint: "Button linking to #practical." }
+          - name: "intro"
+            label: "Presentation / Argument"
+            widget: "object"
+            fields:
+              - { name: "kicker", label: "Section Kicker", widget: "string", hint: "Small uppercase label above the heading." }
+              - { name: "heading", label: "Section Heading", widget: "string", hint: "Main title of the presentation block." }
+              - name: "paragraphs"
+                label: "Paragraphs"
+                widget: "list"
+                hint: "Add or edit presentation paragraphs."
+                field: { name: "text", label: "Paragraph", widget: "text" }
+              - name: "metaFacts"
+                label: "Summary Facts Box"
+                widget: "list"
+                summary: "{{fields.label}}: {{fields.value}}"
+                hint: "Right-hand ledger rows (Dates, Format, Languages, Access)."
+                fields:
+                  - { name: "label", label: "Label", widget: "string" }
+                  - { name: "value", label: "Value", widget: "string" }
+          - name: "axes"
+            label: "Thematic Axes"
+            widget: "object"
+            fields:
+              - { name: "kicker", label: "Section Kicker", widget: "string" }
+              - { name: "heading", label: "Section Heading", widget: "string" }
+              - { name: "lead", label: "Introductory Lead", widget: "text" }
+              - name: "items"
+                label: "Axes List"
+                widget: "list"
+                summary: "{{fields.number}} — {{fields.title}}"
+                hint: "Drag to reorder or click to edit any thematic axis."
+                fields:
+                  - { name: "number", label: "Number", widget: "string", hint: "Two-digit index (e.g., 01)." }
+                  - { name: "title", label: "Title", widget: "string" }
+                  - { name: "summary", label: "Description", widget: "text" }
+          - name: "speakers"
+            label: "Speakers Section Labels"
+            widget: "object"
+            hint: "To add or edit speaker names, use the Speakers item under Site Structure & Theme."
+            fields:
+              - { name: "kicker", label: "Section Kicker", widget: "string" }
+              - { name: "heading", label: "Section Heading", widget: "string" }
+              - { name: "lead", label: "Introductory Lead", widget: "text" }
+              - { name: "countLabel", label: "Count Label", widget: "string", hint: "e.g., 14 intervenant·es confirmé·es." }
+              - { name: "orderNote", label: "Ordering Note", widget: "string" }
+          - name: "practical"
+            label: "Practical Information"
+            widget: "object"
+            fields:
+              - { name: "kicker", label: "Section Kicker", widget: "string" }
+              - { name: "heading", label: "Section Heading", widget: "string" }
+              - { name: "scheduleTitle", label: "Schedule Card Heading", widget: "string" }
+              - name: "schedule"
+                label: "Schedule Days"
+                widget: "list"
+                summary: "{{fields.day}} {{fields.date}} ({{fields.hours}})"
+                fields:
+                  - { name: "day", label: "Day", widget: "string" }
+                  - { name: "date", label: "Date", widget: "string" }
+                  - { name: "hours", label: "Hours", widget: "string" }
+              - { name: "venueTitle", label: "Venue Card Heading", widget: "string" }
+              - { name: "venueCampus", label: "Campus Name", widget: "string" }
+              - { name: "venueBuilding", label: "Building", widget: "string" }
+              - { name: "venueStreet", label: "Street Address", widget: "string" }
+              - { name: "venuePostalCity", label: "Postal Code & City", widget: "string" }
+              - { name: "metroLine", label: "Metro Line Number", widget: "string" }
+              - { name: "metroPrefix", label: "Metro Prefix Text", widget: "string" }
+              - { name: "metroStation", label: "Metro Station Name", widget: "string" }
+              - { name: "languagesTitle", label: "Languages Heading", widget: "string" }
+              - { name: "languagesBody", label: "Languages Text", widget: "text" }
+              - { name: "admissionTitle", label: "Admission Heading", widget: "string" }
+              - { name: "admissionBody", label: "Admission Text", widget: "text" }
+              - { name: "institutionsTitle", label: "Institutions Section Heading", widget: "string" }
+              - name: "institutions"
+                label: "Organizing Institutions & Host Venue"
+                widget: "list"
+                summary: "{{fields.name}}"
+                fields:
+                  - { name: "role", label: "Role", widget: "string" }
+                  - { name: "name", label: "Name", widget: "string" }
+                  - { name: "detail", label: "Detail (optional)", widget: "string", required: false }
+              - { name: "programNote", label: "Program Note", widget: "text" }
+          - name: "footer"
+            label: "Footer Texts"
+            widget: "object"
+            fields:
+              - { name: "symposiumNote", label: "Symposium Line", widget: "string" }
+              - { name: "collectiveNote", label: "Collective Note", widget: "text" }
+              - { name: "backToTop", label: "Back to Top Label", widget: "string" }
+
+      - name: "content_en"
+        label: "Symposium Content — English (EN)"
+        description: "All texts displayed on /en/. | Tous les textes affichés sur /en/."
+        file: "src/data/content_en.json"
+        fields:
+          - { name: "metaTitle", label: "Browser Tab Title (SEO)", widget: "string", hint: "Shown in browser tabs and search results." }
+          - { name: "metaDescription", label: "Meta Description (SEO)", widget: "text", hint: "Short 1–2 sentence summary for search engines." }
+          - { name: "brandTitle", label: "Header Brand Title", widget: "string", hint: "Displayed next to the monogram in the top bar." }
+          - name: "nav"
+            label: "Navigation Accessibility Labels"
+            widget: "object"
+            fields:
+              - { name: "menuLabel", label: "Main Menu ARIA Label", widget: "string", hint: "Screen-reader label for the top menu." }
+              - { name: "langLabel", label: "Language Switcher ARIA Label", widget: "string", hint: "Screen-reader label for the FR/EN switcher." }
+          - name: "hero"
+            label: "Hero Banner"
+            widget: "object"
+            hint: "Top crimson poster banner."
+            fields:
+              - { name: "eyebrow", label: "Eyebrow Label", widget: "string", hint: "Small uppercase label above the main title." }
+              - { name: "titleMain", label: "Main Title", widget: "string", hint: "Large display title (e.g., Internationalism)." }
+              - { name: "titleSub", label: "Subtitle", widget: "string", hint: "Italic subtitle below the gold rule." }
+              - { name: "datesLabel", label: "Card Label: Dates", widget: "string", hint: "Small heading above the dates on the sand card." }
+              - { name: "dates", label: "Dates", widget: "string", hint: "e.g., February 5–6, 2027." }
+              - { name: "venueLabel", label: "Card Label: Venue", widget: "string", hint: "Small heading above the venue on the sand card." }
+              - { name: "venueShort", label: "Venue (Short Summary)", widget: "string", hint: "Single-line venue summary in the hero card." }
+              - { name: "languagesLabel", label: "Card Label: Languages & Access", widget: "string", hint: "Small heading above languages and admission." }
+              - { name: "languagesBadge", label: "Working Languages Line", widget: "string", hint: "e.g., Interventions in French and English (FR/EN)." }
+              - { name: "admissionShort", label: "Admission Line", widget: "string", hint: "e.g., Free admission, subject to seating capacity." }
+              - { name: "ctaAxes", label: "Primary Button Text", widget: "string", hint: "Button linking to #axes." }
+              - { name: "ctaPractical", label: "Secondary Button Text", widget: "string", hint: "Button linking to #practical." }
+          - name: "intro"
+            label: "Presentation / Argument"
+            widget: "object"
+            fields:
+              - { name: "kicker", label: "Section Kicker", widget: "string", hint: "Small uppercase label above the heading." }
+              - { name: "heading", label: "Section Heading", widget: "string", hint: "Main title of the presentation block." }
+              - name: "paragraphs"
+                label: "Paragraphs"
+                widget: "list"
+                hint: "Add or edit presentation paragraphs."
+                field: { name: "text", label: "Paragraph", widget: "text" }
+              - name: "metaFacts"
+                label: "Summary Facts Box"
+                widget: "list"
+                summary: "{{fields.label}}: {{fields.value}}"
+                hint: "Right-hand ledger rows (Dates, Format, Languages, Admission)."
+                fields:
+                  - { name: "label", label: "Label", widget: "string" }
+                  - { name: "value", label: "Value", widget: "string" }
+          - name: "axes"
+            label: "Thematic Axes"
+            widget: "object"
+            fields:
+              - { name: "kicker", label: "Section Kicker", widget: "string" }
+              - { name: "heading", label: "Section Heading", widget: "string" }
+              - { name: "lead", label: "Introductory Lead", widget: "text" }
+              - name: "items"
+                label: "Axes List"
+                widget: "list"
+                summary: "{{fields.number}} — {{fields.title}}"
+                hint: "Drag to reorder or click to edit any thematic axis."
+                fields:
+                  - { name: "number", label: "Number", widget: "string", hint: "Two-digit index (e.g., 01)." }
+                  - { name: "title", label: "Title", widget: "string" }
+                  - { name: "summary", label: "Description", widget: "text" }
+          - name: "speakers"
+            label: "Speakers Section Labels"
+            widget: "object"
+            hint: "To add or edit speaker names, use the Speakers item under Site Structure & Theme."
+            fields:
+              - { name: "kicker", label: "Section Kicker", widget: "string" }
+              - { name: "heading", label: "Section Heading", widget: "string" }
+              - { name: "lead", label: "Introductory Lead", widget: "text" }
+              - { name: "countLabel", label: "Count Label", widget: "string", hint: "e.g., 14 confirmed speakers." }
+              - { name: "orderNote", label: "Ordering Note", widget: "string" }
+          - name: "practical"
+            label: "Practical Information"
+            widget: "object"
+            fields:
+              - { name: "kicker", label: "Section Kicker", widget: "string" }
+              - { name: "heading", label: "Section Heading", widget: "string" }
+              - { name: "scheduleTitle", label: "Schedule Card Heading", widget: "string" }
+              - name: "schedule"
+                label: "Schedule Days"
+                widget: "list"
+                summary: "{{fields.day}} {{fields.date}} ({{fields.hours}})"
+                fields:
+                  - { name: "day", label: "Day", widget: "string" }
+                  - { name: "date", label: "Date", widget: "string" }
+                  - { name: "hours", label: "Hours", widget: "string" }
+              - { name: "venueTitle", label: "Venue Card Heading", widget: "string" }
+              - { name: "venueCampus", label: "Campus Name", widget: "string" }
+              - { name: "venueBuilding", label: "Building", widget: "string" }
+              - { name: "venueStreet", label: "Street Address", widget: "string" }
+              - { name: "venuePostalCity", label: "Postal Code & City", widget: "string" }
+              - { name: "metroLine", label: "Metro Line Number", widget: "string" }
+              - { name: "metroPrefix", label: "Metro Prefix Text", widget: "string" }
+              - { name: "metroStation", label: "Metro Station Name", widget: "string" }
+              - { name: "languagesTitle", label: "Languages Heading", widget: "string" }
+              - { name: "languagesBody", label: "Languages Text", widget: "text" }
+              - { name: "admissionTitle", label: "Admission Heading", widget: "string" }
+              - { name: "admissionBody", label: "Admission Text", widget: "text" }
+              - { name: "institutionsTitle", label: "Institutions Section Heading", widget: "string" }
+              - name: "institutions"
+                label: "Organizing Institutions & Host Venue"
+                widget: "list"
+                summary: "{{fields.name}}"
+                fields:
+                  - { name: "role", label: "Role", widget: "string" }
+                  - { name: "name", label: "Name", widget: "string" }
+                  - { name: "detail", label: "Detail (optional)", widget: "string", required: false }
+              - { name: "programNote", label: "Program Note", widget: "text" }
+          - name: "footer"
+            label: "Footer Texts"
+            widget: "object"
+            fields:
+              - { name: "symposiumNote", label: "Symposium Line", widget: "string" }
+              - { name: "collectiveNote", label: "Collective Note", widget: "text" }
+              - { name: "backToTop", label: "Back to Top Label", widget: "string" }

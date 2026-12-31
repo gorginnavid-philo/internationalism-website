@@ -1,11 +1,6 @@
 ---
 import type { Locale } from '../data/i18n';
-import {
-  EVENT_META,
-  getPageCopy,
-  INSTITUTIONS,
-  pickText,
-} from '../data/symposium';
+import { getPageCopy } from '../data/symposium';
 
 interface Props {
   lang: Locale;
@@ -31,11 +26,11 @@ const copy = getPageCopy(lang);
         <h3 class="info-title">{copy.practical.scheduleTitle}</h3>
         <div class="schedule-list">
           {
-            EVENT_META.schedule.map((slot) => (
+            copy.practical.schedule.map((slot) => (
               <div class="schedule-row">
                 <div>
-                  <span class="schedule-day">{pickText(slot.day, lang)}</span>
-                  <span class="schedule-date">{pickText(slot.date, lang)}</span>
+                  <span class="schedule-day">{slot.day}</span>
+                  <span class="schedule-date">{slot.date}</span>
                 </div>
                 <span class="schedule-hours">{slot.hours}</span>
               </div>
@@ -48,18 +43,18 @@ const copy = getPageCopy(lang);
       <!-- Venue Block -->
       <article class="info-card">
         <h3 class="info-title">{copy.practical.venueTitle}</h3>
-        <p class="venue-primary">{EVENT_META.venue.campus}</p>
-        <p class="venue-line">{EVENT_META.venue.building}</p>
+        <p class="venue-primary">{copy.practical.venueCampus}</p>
+        <p class="venue-line">{copy.practical.venueBuilding}</p>
         <p class="venue-line">
-          {EVENT_META.venue.street}<br />
-          {EVENT_META.venue.postalCity}
+          {copy.practical.venueStreet}<br />
+          {copy.practical.venuePostalCity}
         </p>
 
         <div class="transit-box">
-          <span class="transit-badge">M {EVENT_META.venue.metroLine}</span>
+          <span class="transit-badge">M {copy.practical.metroLine}</span>
           <span>
-            {copy.practical.metroPrefix} {EVENT_META.venue.metroLine}:{' '}
-            <strong>{EVENT_META.venue.metro}</strong>
+            {copy.practical.metroPrefix} {copy.practical.metroLine}:{' '}
+            <strong>{copy.practical.metroStation}</strong>
           </span>
         </div>
       </article>
@@ -81,9 +76,9 @@ const copy = getPageCopy(lang);
       <p class="institutions-label">{copy.practical.institutionsTitle}</p>
       <ul class="institutions-grid">
         {
-          INSTITUTIONS.map((inst) => (
+          copy.practical.institutions.map((inst) => (
             <li class="institution-item">
-              <span class="institution-role">{pickText(inst.role, lang)}</span>
+              <span class="institution-role">{inst.role}</span>
               <span class="institution-name">{inst.name}</span>
               {inst.detail && <span class="institution-detail">{inst.detail}</span>}
             </li>

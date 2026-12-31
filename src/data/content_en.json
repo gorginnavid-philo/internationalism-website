@@ -1,0 +1,134 @@
+{
+  "metaTitle": "Internationalism: Encountering the Conjuncture of War — International Symposium (Feb. 5–6, 2027)",
+  "metaDescription": "International symposium organized by Université Paris 8 Vincennes-Saint-Denis and LLCP (EA 4008) at Campus Condorcet on February 5–6, 2027.",
+  "brandTitle": "Internationalism",
+  "nav": {
+    "menuLabel": "Primary navigation",
+    "langLabel": "Language selector"
+  },
+  "hero": {
+    "eyebrow": "International Symposium",
+    "titleMain": "Internationalism",
+    "titleSub": "Encountering the Conjuncture of War",
+    "datesLabel": "Dates",
+    "dates": "February 5–6, 2027",
+    "venueLabel": "Venue",
+    "venueShort": "Campus Condorcet · Centre des Colloques · Paris-Aubervilliers",
+    "languagesLabel": "Languages & Admission",
+    "languagesBadge": "Interventions in French and English (FR/EN)",
+    "admissionShort": "Free admission, subject to seating capacity",
+    "ctaAxes": "Thematic Axes",
+    "ctaPractical": "Practical Information"
+  },
+  "intro": {
+    "kicker": "Argument",
+    "heading": "Thinking the conjuncture of war on a transnational scale",
+    "paragraphs": [
+      "As regional wars, imperial alignments, and the militarization of infrastructures reshape the global order, this international symposium brings together scholars and critical thinkers to examine the conditions of possibility for a renewed internationalism.",
+      "Organized by Université Paris 8 Vincennes-Saint-Denis with LLCP (EA 4008) and hosted at Campus Condorcet, the gathering establishes a space of collective inquiry designed to extend beyond the symposium through multilingual dialogue and future archival publishing."
+    ],
+    "metaFacts": [
+      { "label": "Dates", "value": "February 5–6, 2027" },
+      { "label": "Format", "value": "International symposium · 2 days" },
+      { "label": "Languages", "value": "French & English (FR/EN)" },
+      { "label": "Admission", "value": "Free admission" }
+    ]
+  },
+  "axes": {
+    "kicker": "Research Architecture",
+    "heading": "Six Thematic Axes",
+    "lead": "Sessions are structured around six lines of inquiry spanning political philosophy, critical geography, transnational history, and conflict studies.",
+    "items": [
+      {
+        "number": "01",
+        "title": "Imperial Architectures and the Global Conjuncture of War",
+        "summary": "Imperial reconfigurations, regional security orders, and contemporary transformations of sovereignty."
+      },
+      {
+        "number": "02",
+        "title": "Geographies, Infrastructures and Technologies of Warfare",
+        "summary": "Military logistics, supply chains, surveillance regimes, and the automation of armed conflict."
+      },
+      {
+        "number": "03",
+        "title": "War, Social Reproduction and Ecological Devastation",
+        "summary": "War economies, precarization of life, extractivism, and the destruction of habitable worlds."
+      },
+      {
+        "number": "04",
+        "title": "Internationalism: Histories, Theories and Political Dilemmas",
+        "summary": "Historical legacies, conceptual tensions, and strategic renewals of internationalist thought."
+      },
+      {
+        "number": "05",
+        "title": "Transnational Movements and New Struggles for Life",
+        "summary": "Cross-border solidarities, anti-war mobilizations, and contemporary emancipatory alliances."
+      },
+      {
+        "number": "06",
+        "title": "Narratives, Affects and Radical Imaginaries of War and Peace",
+        "summary": "Archives, translations, political writing, and aesthetic forms confronting historical violence."
+      }
+    ]
+  },
+  "speakers": {
+    "kicker": "Confirmed Participation",
+    "heading": "Confirmed Speakers",
+    "lead": "List of the fourteen speakers confirmed for the February 2027 symposium.",
+    "countLabel": "14 confirmed speakers",
+    "orderNote": "Ordered alphabetically by surname"
+  },
+  "practical": {
+    "kicker": "Venue & Organization",
+    "heading": "Practical Information",
+    "scheduleTitle": "Hours",
+    "schedule": [
+      {
+        "day": "Friday",
+        "date": "February 5, 2027",
+        "hours": "09:00 – 19:45"
+      },
+      {
+        "day": "Saturday",
+        "date": "February 6, 2027",
+        "hours": "09:30 – 17:00"
+      }
+    ],
+    "venueTitle": "Venue",
+    "venueCampus": "Campus Condorcet",
+    "venueBuilding": "Centre des Colloques",
+    "venueStreet": "Place du Front Populaire",
+    "venuePostalCity": "93322 Aubervilliers (Paris)",
+    "metroLine": "12",
+    "metroPrefix": "Metro Line",
+    "metroStation": "Front Populaire",
+    "languagesTitle": "Working Languages",
+    "languagesBody": "Interventions in French and English (FR/EN).",
+    "admissionTitle": "Admission",
+    "admissionBody": "Free admission, subject to seating capacity.",
+    "institutionsTitle": "Organizing Institutions & Host Venue",
+    "institutions": [
+      {
+        "role": "Organizing institution",
+        "name": "Université Paris 8 Vincennes-Saint-Denis",
+        "detail": ""
+      },
+      {
+        "role": "Research laboratory",
+        "name": "LLCP (EA 4008)",
+        "detail": "Laboratoire d'études et de recherches sur les Logiques Contemporaines de la Philosophie"
+      },
+      {
+        "role": "Host venue",
+        "name": "Campus Condorcet",
+        "detail": "Centre des Colloques · Aubervilliers"
+      }
+    ],
+    "programNote": "The detailed session timetable and panel assignments will be announced shortly."
+  },
+  "footer": {
+    "symposiumNote": "International Symposium · February 5–6, 2027 · Campus Condorcet",
+    "collectiveNote": "Editorial architecture prepared for a future multilingual research collective (FR · EN · FA · AR).",
+    "backToTop": "Back to top"
+  }
+}

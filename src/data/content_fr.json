@@ -1,0 +1,134 @@
+{
+  "metaTitle": "Internationalisme : Face à la conjoncture de guerre — Colloque international (5–6 février 2027)",
+  "metaDescription": "Colloque international organisé par l’Université Paris 8 Vincennes-Saint-Denis et le LLCP (EA 4008) au Campus Condorcet les 5 et 6 février 2027.",
+  "brandTitle": "Internationalisme",
+  "nav": {
+    "menuLabel": "Navigation principale",
+    "langLabel": "Choix de la langue"
+  },
+  "hero": {
+    "eyebrow": "Colloque international",
+    "titleMain": "Internationalisme",
+    "titleSub": "Face à la conjoncture de guerre",
+    "datesLabel": "Dates",
+    "dates": "5–6 février 2027",
+    "venueLabel": "Lieu",
+    "venueShort": "Campus Condorcet · Centre des Colloques · Paris-Aubervilliers",
+    "languagesLabel": "Langues & Accès",
+    "languagesBadge": "Interventions en français et en anglais (FR/EN)",
+    "admissionShort": "Entrée libre dans la limite des places disponibles",
+    "ctaAxes": "Axes thématiques",
+    "ctaPractical": "Informations pratiques"
+  },
+  "intro": {
+    "kicker": "Argumentaire",
+    "heading": "Penser la conjoncture de guerre à l’échelle transnationale",
+    "paragraphs": [
+      "À l’heure où les guerres régionales, les logiques impériales et la militarisation des infrastructures redessinent durablement l’ordre mondial, ce colloque international réunit chercheuses, chercheurs et penseurs critiques autour des conditions de possibilité d’un nouvel internationalisme.",
+      "Organisé à l’Université Paris 8 Vincennes-Saint-Denis avec le laboratoire LLCP (EA 4008) et accueilli au Campus Condorcet, il ouvre un espace d’enquête collective appelé à se prolonger au-delà de l’événement par des dialogues multilingues et un travail d’édition."
+    ],
+    "metaFacts": [
+      { "label": "Dates", "value": "5–6 février 2027" },
+      { "label": "Format", "value": "Colloque international · 2 journées" },
+      { "label": "Langues", "value": "Français & Anglais (FR/EN)" },
+      { "label": "Accès", "value": "Entrée libre" }
+    ]
+  },
+  "axes": {
+    "kicker": "Architecture scientifique",
+    "heading": "Six axes thématiques",
+    "lead": "Les sessions s’articulent autour de six chantiers de recherche croisant philosophie politique, géographie critique, histoire transnationale et études des conflits.",
+    "items": [
+      {
+        "number": "01",
+        "title": "Architectures impériales et conjoncture mondiale de guerre",
+        "summary": "Reconfigurations impériales, ordres sécuritaires régionaux et mutations contemporaines de la souveraineté."
+      },
+      {
+        "number": "02",
+        "title": "Géographies, infrastructures et technologies de la guerre",
+        "summary": "Logistique militaire, chaînes d’approvisionnement, surveillance et automatisation des conflits armés."
+      },
+      {
+        "number": "03",
+        "title": "Guerre, reproduction sociale et dévastation écologique",
+        "summary": "Économies de guerre, précarisation des vies, extractivisme et destruction des milieux habitables."
+      },
+      {
+        "number": "04",
+        "title": "Internationalisme : histoires, théories et dilemmes politiques",
+        "summary": "Héritages historiques, tensions conceptuelles et refondations stratégiques des pensées internationalistes."
+      },
+      {
+        "number": "05",
+        "title": "Mouvements transnationaux et nouvelles luttes pour la vie",
+        "summary": "Solidarités par-delà les frontières, mobilisations anti-guerre et alliances émancipatrices contemporaines."
+      },
+      {
+        "number": "06",
+        "title": "Récits, affects et imaginaires radicaux de la guerre et de la paix",
+        "summary": "Archives, traductions, écritures politiques et formes esthétiques face à la violence historique."
+      }
+    ]
+  },
+  "speakers": {
+    "kicker": "Participation confirmée",
+    "heading": "Intervenant·es",
+    "lead": "Liste des quatorze intervenantes et intervenants confirmés pour l’édition de février 2027.",
+    "countLabel": "14 intervenant·es confirmé·es",
+    "orderNote": "Classement alphabétique par nom de famille"
+  },
+  "practical": {
+    "kicker": "Accueil & organisation",
+    "heading": "Informations pratiques",
+    "scheduleTitle": "Horaires",
+    "schedule": [
+      {
+        "day": "Vendredi",
+        "date": "5 février 2027",
+        "hours": "09:00 – 19:45"
+      },
+      {
+        "day": "Samedi",
+        "date": "6 février 2027",
+        "hours": "09:30 – 17:00"
+      }
+    ],
+    "venueTitle": "Lieu",
+    "venueCampus": "Campus Condorcet",
+    "venueBuilding": "Centre des Colloques",
+    "venueStreet": "Place du Front Populaire",
+    "venuePostalCity": "93322 Aubervilliers (Paris)",
+    "metroLine": "12",
+    "metroPrefix": "Métro ligne",
+    "metroStation": "Front Populaire",
+    "languagesTitle": "Langues de travail",
+    "languagesBody": "Interventions en français et en anglais (FR/EN).",
+    "admissionTitle": "Admission",
+    "admissionBody": "Entrée libre dans la limite des places disponibles.",
+    "institutionsTitle": "Institutions organisatrices & lieu d’accueil",
+    "institutions": [
+      {
+        "role": "Institution organisatrice",
+        "name": "Université Paris 8 Vincennes-Saint-Denis",
+        "detail": ""
+      },
+      {
+        "role": "Unité de recherche",
+        "name": "LLCP (EA 4008)",
+        "detail": "Laboratoire d'études et de recherches sur les Logiques Contemporaines de la Philosophie"
+      },
+      {
+        "role": "Lieu d'accueil",
+        "name": "Campus Condorcet",
+        "detail": "Centre des Colloques · Aubervilliers"
+      }
+    ],
+    "programNote": "Le programme détaillé des tables rondes et des horaires par session sera publié prochainement."
+  },
+  "footer": {
+    "symposiumNote": "Colloque international · 5–6 février 2027 · Campus Condorcet",
+    "collectiveNote": "Architecture éditoriale conçue pour un futur collectif de recherche multilingue (FR · EN · FA · AR).",
+    "backToTop": "Haut de page"
+  }
+}

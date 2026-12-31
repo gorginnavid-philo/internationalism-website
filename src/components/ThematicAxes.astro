@@ -1,6 +1,6 @@
 ---
 import type { Locale } from '../data/i18n';
-import { getPageCopy, pickText, THEMATIC_AXES } from '../data/symposium';
+import { getPageCopy } from '../data/symposium';
 
 interface Props {
   lang: Locale;
@@ -21,14 +21,14 @@ const copy = getPageCopy(lang);
 
     <ol class="axes-grid">
       {
-        THEMATIC_AXES.map((axis) => (
+        copy.axes.items.map((axis) => (
           <li class="axis-card">
             <span class="axis-num" aria-hidden="true">
               {axis.number}
             </span>
             <div class="axis-body">
-              <h3 class="axis-title">{pickText(axis.title, lang)}</h3>
-              <p class="axis-summary">{pickText(axis.summary, lang)}</p>
+              <h3 class="axis-title">{axis.title}</h3>
+              <p class="axis-summary">{axis.summary}</p>
             </div>
           </li>
         ))
