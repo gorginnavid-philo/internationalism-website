@@ -124,7 +124,10 @@ const themeCss = `:root {
 
         <div class="footer-col footer-actions">
           <p class="footer-meta">{copy.footer.collectiveNote}</p>
-          <a href="#top" class="back-top">{copy.footer.backToTop} ↑</a>
+          <div class="footer-links">
+            <a href="/admin/" class="footer-admin-link">Admin</a>
+            <a href="#top" class="back-top">{copy.footer.backToTop} ↑</a>
+          </div>
         </div>
       </div>
     </footer>
@@ -355,6 +358,29 @@ const themeCss = `:root {
     align-items: flex-end;
     text-align: end;
     gap: 0.8rem;
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .footer-admin-link {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: rgba(238, 210, 181, 0.58);
+    transition: color 0.18s ease;
+  }
+
+  .footer-admin-link:hover,
+  .footer-admin-link:focus-visible {
+    color: var(--color-surface);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .back-top {

@@ -4,6 +4,8 @@ backend:
   name: github
   repo: gorginnavid-philo/internationalism-website
   branch: main
+  base_url: https://hub.internationalism.workers.dev
+  auth_endpoint: api/auth
 
 publish_mode: editorial_workflow
 
