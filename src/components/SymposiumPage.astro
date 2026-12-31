@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import HeroBanner from './HeroBanner.astro';
 import ThematicAxes from './ThematicAxes.astro';
 import SpeakersGrid from './SpeakersGrid.astro';
+import PostsSection from './PostsSection.astro';
 import PracticalInfo from './PracticalInfo.astro';
 import type { Locale } from '../data/i18n';
 import { getPageCopy } from '../data/symposium';
@@ -44,6 +45,7 @@ const copy = getPageCopy(lang);
 
   <ThematicAxes lang={lang} />
   <SpeakersGrid lang={lang} />
+  <PostsSection lang={lang} />
   <PracticalInfo lang={lang} />
 </Layout>
 

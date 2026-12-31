@@ -1,24 +1,88 @@
 # Decap CMS configuration for the Internationalism Symposium & Research Collective
-# Update `repo` below with your GitHub repository before activating the admin panel.
-# For Cloudflare Pages OAuth with GitHub, or if switching to Netlify git-gateway:
-# backend:
-#   name: git-gateway
-#   branch: main
-
+# Backend: GitHub repository (supports multi-author PR workflow via editorial_workflow).
+# Switch publish_mode to `simple` if editors should commit straight to `main`.
 backend:
   name: github
   repo: gorginnavid-philo/internationalism-website
   branch: main
 
-# Uploaded small static assets (posters, thumbnails). Do NOT upload large MP4 videos.
+publish_mode: editorial_workflow
+
+# Uploaded small static assets (posters, cover images). Do NOT upload large MP4 videos.
 media_folder: "public/uploads"
 public_folder: "/uploads"
 
 collections:
-  # 1. Site Theme & Colors
+  # 1. Posts / News
+  - name: "posts"
+    label: "Posts / News"
+    folder: "src/content/posts"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} ({{language}} · {{date}})"
+    fields:
+      - { name: "title", label: "Title", widget: "string" }
+      - { name: "date", label: "Date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { name: "author", label: "Author", widget: "string" }
+      - name: "language"
+        label: "Language"
+        widget: "select"
+        options:
+          - { label: "Français (FR)", value: "fr" }
+          - { label: "English (EN)", value: "en" }
+          - { label: "فارسی (FA)", value: "fa" }
+          - { label: "العربية (AR)", value: "ar" }
+      - { name: "cover", label: "Cover Image", widget: "image", required: false }
+      - { name: "body", label: "Body", widget: "markdown" }
+
+  # 2. Working Papers / Archive
+  - name: "papers"
+    label: "Working Papers / Archive"
+    folder: "src/content/papers"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} ({{language}} · Axis {{axis}})"
+    fields:
+      - { name: "title", label: "Title", widget: "string" }
+      - { name: "author", label: "Author", widget: "string" }
+      - name: "language"
+        label: "Language"
+        widget: "select"
+        options:
+          - { label: "Français (FR)", value: "fr" }
+          - { label: "English (EN)", value: "en" }
+          - { label: "فارسی (FA)", value: "fa" }
+          - { label: "العربية (AR)", value: "ar" }
+      - name: "axis"
+        label: "Thematic Axis"
+        widget: "select"
+        options:
+          - { label: "01 — Imperial Architectures and the Global Conjuncture of War", value: "01" }
+          - { label: "02 — Geographies, Infrastructures and Technologies of Warfare", value: "02" }
+          - { label: "03 — War, Social Reproduction and Ecological Devastation", value: "03" }
+          - { label: "04 — Internationalism: Histories, Theories and Political Dilemmas", value: "04" }
+          - { label: "05 — Transnational Movements and New Struggles for Life", value: "05" }
+          - { label: "06 — Narratives, Affects and Radical Imaginaries of War and Peace", value: "06" }
+      - { name: "date", label: "Publication Date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { name: "body", label: "Body", widget: "markdown" }
+
+  # 3. Speakers, 4. Site Theme & Colors, 5. Media & Video Links
   - name: "settings"
-    label: "Site Settings"
+    label: "Site Data & Theme"
     files:
+      - name: "speakers"
+        label: "Speakers"
+        file: "src/data/speakers.json"
+        fields:
+          - name: "items"
+            label: "Speakers List"
+            widget: "list"
+            summary: "{{fields.name}}"
+            fields:
+              - { name: "id", label: "ID (lowercase slug)", widget: "string" }
+              - { name: "name", label: "Full Name", widget: "string" }
+              - { name: "sortKey", label: "Sort Key (Surname)", widget: "string" }
+
       - name: "theme"
         label: "Site Theme & Colors"
         file: "src/data/theme.json"
@@ -45,9 +109,8 @@ collections:
               - { name: "sansFont", label: "Body Sans Font", widget: "string", default: "Inter" }
               - { name: "rtlFont", label: "RTL Font (FA / AR)", widget: "string", default: "Vazirmatn" }
 
-      # 2. Media & Links
       - name: "media"
-        label: "Media & Links"
+        label: "Media & Video Links"
         file: "src/data/media.json"
         fields:
           - name: "posterPdf"
@@ -70,47 +133,3 @@ collections:
               - { name: "teaserUrl", label: "Teaser Video URL", widget: "string", required: false }
               - { name: "keynoteUrl", label: "Keynote Recording URL", widget: "string", required: false }
               - { name: "archivePlaylistUrl", label: "Archive Playlist URL", widget: "string", required: false }
-
-      # 4. Speakers
-      - name: "speakers"
-        label: "Confirmed Speakers"
-        file: "src/data/speakers.json"
-        fields:
-          - name: "items"
-            label: "Speakers List"
-            widget: "list"
-            summary: "{{fields.name}}"
-            fields:
-              - { name: "id", label: "ID (lowercase slug)", widget: "string" }
-              - { name: "name", label: "Full Name", widget: "string" }
-              - { name: "sortKey", label: "Sort Key (Surname)", widget: "string" }
-
-  # 3. Working Papers / Articles
-  - name: "papers"
-    label: "Working Papers / Articles"
-    folder: "src/content/papers"
-    create: true
-    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
-    fields:
-      - { name: "title", label: "Title", widget: "string" }
-      - { name: "author", label: "Author", widget: "string" }
-      - name: "language"
-        label: "Language"
-        widget: "select"
-        options:
-          - { label: "Français (FR)", value: "fr" }
-          - { label: "English (EN)", value: "en" }
-          - { label: "فارسی (FA)", value: "fa" }
-          - { label: "العربية (AR)", value: "ar" }
-      - name: "axis"
-        label: "Thematic Axis"
-        widget: "select"
-        options:
-          - { label: "01 — Imperial Architectures and the Global Conjuncture of War", value: "01" }
-          - { label: "02 — Geographies, Infrastructures and Technologies of Warfare", value: "02" }
-          - { label: "03 — War, Social Reproduction and Ecological Devastation", value: "03" }
-          - { label: "04 — Internationalism: Histories, Theories and Political Dilemmas", value: "04" }
-          - { label: "05 — Transnational Movements and New Struggles for Life", value: "05" }
-          - { label: "06 — Narratives, Affects and Radical Imaginaries of War and Peace", value: "06" }
-      - { name: "date", label: "Publication Date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
-      - { name: "body", label: "Body", widget: "markdown" }

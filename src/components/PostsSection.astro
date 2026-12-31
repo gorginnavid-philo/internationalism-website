@@ -1,0 +1,178 @@
+---
+import type { Locale } from '../data/i18n';
+
+interface PostFrontmatter {
+  title: string;
+  date: string | Date;
+  author: string;
+  language: Locale;
+  cover?: string;
+}
+
+interface MarkdownModule {
+  frontmatter: PostFrontmatter;
+  Content: astroHTML.JSX.Element & ((props: Record<string, unknown>) => unknown);
+}
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+const modules = import.meta.glob<MarkdownModule>('../content/posts/*.md', {
+  eager: true,
+});
+
+const posts = Object.entries(modules)
+  .map(([path, mod]) => {
+    const rawDate = mod.frontmatter?.date;
+    const dateObj = rawDate ? new Date(rawDate) : new Date(0);
+    return {
+      id: path,
+      title: mod.frontmatter?.title ?? 'Untitled',
+      author: mod.frontmatter?.author ?? '',
+      language: mod.frontmatter?.language ?? 'fr',
+      cover: mod.frontmatter?.cover ?? '',
+      dateObj,
+      dateIso: Number.isNaN(dateObj.getTime()) ? '' : dateObj.toISOString().slice(0, 10),
+      Content: mod.Content,
+    };
+  })
+  .filter((post) => post.language === lang)
+  .sort((a, b) => b.dateObj.getTime() - a.dateObj.getTime());
+
+const labels =
+  lang === 'en'
+    ? {
+        kicker: 'Dispatches & News',
+        heading: 'News & Announcements',
+      }
+    : {
+        kicker: 'Actualités',
+        heading: 'Annonces & nouvelles',
+      };
+
+const formatDate = (date: Date) => {
+  if (Number.isNaN(date.getTime()) || date.getTime() === 0) return '';
+  return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
+};
+---
+
+{
+  posts.length > 0 && (
+    <section id="news" class="posts-section" aria-labelledby="posts-heading">
+      <div class="container">
+        <header class="section-header">
+          <p class="section-kicker">{labels.kicker}</p>
+          <h2 id="posts-heading" class="section-heading">
+            {labels.heading}
+          </h2>
+        </header>
+
+        <div class="posts-grid">
+          {posts.map(({ title, author, cover, dateObj, dateIso, Content }) => (
+            <article class="post-card">
+              {cover && (
+                <div class="post-cover">
+                  <img src={cover} alt={title} loading="lazy" />
+                </div>
+              )}
+
+              <div class="post-body-wrap">
+                <div class="post-meta">
+                  {dateIso && <time datetime={dateIso}>{formatDate(dateObj)}</time>}
+                  {author && <span class="post-author">{author}</span>}
+                </div>
+
+                <h3 class="post-title">{title}</h3>
+
+                <div class="post-content">
+                  <Content />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .posts-section {
+    padding-block: var(--section-space);
+    background-color: var(--color-surface-elevated);
+    border-block-start: 1px solid var(--color-accent);
+  }
+
+  .section-header {
+    margin-block-end: clamp(2rem, 3.6vw, 2.85rem);
+  }
+
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-accent);
+    background-color: var(--color-surface);
+  }
+
+  .post-cover img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-block-end: 1px solid var(--color-accent);
+  }
+
+  .post-body-wrap {
+    padding: clamp(1.35rem, 2.4vw, 1.9rem);
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin-block-end: 0.65rem;
+  }
+
+  .post-author::before {
+    content: '·';
+    margin-inline-end: 0.75rem;
+    color: var(--color-accent);
+  }
+
+  .post-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 2vw, 1.7rem);
+    font-weight: 600;
+    line-height: 1.18;
+    color: var(--color-primary-dark);
+    margin-block-end: 0.75rem;
+  }
+
+  .post-content {
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+  }
+
+  .post-content :global(p + p) {
+    margin-block-start: 0.75rem;
+  }
+</style>
