@@ -1,18 +1,81 @@
 {
   "items": [
-    { "id": "balibar", "name": "Étienne Balibar", "sortKey": "Balibar" },
-    { "id": "cubukcu", "name": "Ayça Çubukçu", "sortKey": "Cubukcu" },
-    { "id": "dakhli", "name": "Leyla Dakhli", "sortKey": "Dakhli" },
-    { "id": "emadian", "name": "Baraneh Emadian", "sortKey": "Emadian" },
-    { "id": "gallo-lassere", "name": "Davide Gallo Lassere", "sortKey": "Gallo Lassere" },
-    { "id": "gorgin", "name": "Navid Gorgin", "sortKey": "Gorgin" },
-    { "id": "grange", "name": "Ninon Grangé", "sortKey": "Grange" },
-    { "id": "kianpour", "name": "Amir Kianpour", "sortKey": "Kianpour" },
-    { "id": "makaremi", "name": "Chowra Makaremi", "sortKey": "Makaremi" },
-    { "id": "mezzadra", "name": "Sandro Mezzadra", "sortKey": "Mezzadra" },
-    { "id": "pourhosseini", "name": "Behrang Pourhosseini", "sortKey": "Pourhosseini" },
-    { "id": "rostampour", "name": "Somayeh Rostampour", "sortKey": "Rostampour" },
-    { "id": "samanpour", "name": "Morteza Samanpour", "sortKey": "Samanpour" },
-    { "id": "sibertin-blanc", "name": "Guillaume Sibertin-Blanc", "sortKey": "Sibertin-Blanc" }
+    {
+      "id": "balibar",
+      "name": "Étienne Balibar",
+      "sortKey": "Balibar"
+    },
+    {
+      "id": "cubukcu",
+      "name": "Ayça Çubukçu",
+      "sortKey": "Cubukcu"
+    },
+    {
+      "id": "dakhli",
+      "name": "Leyla Dakhli",
+      "sortKey": "Dakhli"
+    },
+    {
+      "id": "emadian",
+      "name": "Baraneh Emadian",
+      "sortKey": "Emadian"
+    },
+    {
+      "id": "gallo-lassere",
+      "name": "Davide Gallo Lassere",
+      "sortKey": "Gallo Lassere"
+    },
+    {
+      "id": "gorgin",
+      "name": "Navid Gorgin",
+      "sortKey": "Gorgin"
+    },
+    {
+      "id": "grange",
+      "name": "Ninon Grangé",
+      "sortKey": "Grange"
+    },
+    {
+      "id": "kianpour",
+      "name": "Amir Kianpour",
+      "sortKey": "Kianpour"
+    },
+    {
+      "id": "makaremi",
+      "name": "Chowra Makaremi",
+      "sortKey": "Makaremi"
+    },
+    {
+      "id": "mezzadra",
+      "name": "Sandro Mezzadra",
+      "sortKey": "Mezzadra"
+    },
+    {
+      "id": "pourhosseini",
+      "name": "Behrang Pourhosseini",
+      "sortKey": "Pourhosseini"
+    },
+    {
+      "id": "rostampour",
+      "name": "Somayeh Rostampour",
+      "sortKey": "Rostampour"
+    },
+    {
+      "id": "samanpour",
+      "name": "Morteza Samanpour",
+      "sortKey": "Samanpour"
+    },
+    {
+      "id": "sibertin-blanc",
+      "name": "Guillaume Sibertin-Blanc",
+      "sortKey": "Sibertin-Blanc"
+    },
+    {
+      "id": "pardis-shafafi",
+      "name": "Pardis Shafafi",
+      "affiliation": "Associate researcher at Paris's Political Anthropology Lab (EHESS), with links to CNRS work.",
+      "bio": "Dr. Pardis Shafafi is a British-Iranian political and legal anthropologist and an Associate Researcher at the Laboratoire d'Anthropologie Politique (LAP) at the School for Advanced Studies in the Social Sciences (EHESS) in Paris. She holds a PhD in Social Anthropology from the University of St Andrews, with earlier academic training at UCL and King's College London.\nHer scholarship examines state violence, collective trauma, memory politics, systemic impunity, and grassroots mechanisms for accountability—particularly peoples' tribunals and victim-survivor justice movements in post-revolutionary Iran and the broader Middle East. She serves as Executive Co-Editor of the peer-reviewed journal Anthropology in Action, co-edited The Long Iranian Revolution (2026), and co-edited the PoLAR: Political and Legal Anthropology Review symposium \"Desire for Justice, Desire for Law: An Ethnography of Peoples' Tribunals.\" Alongside her academic work, she sits on the MENA advisory board of Article 19 and works in applied ethics and human-centered design.",
+      "sortKey": "Shafafi"
+    }
   ]
 }
