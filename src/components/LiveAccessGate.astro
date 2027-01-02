@@ -1,0 +1,210 @@
+---
+// Usage: import LiveAccessGate from '../components/LiveAccessGate.astro'; and place <LiveAccessGate /> inside your /live/ page body.
+import navigation from '../data/navigation.json';
+
+const enabled = Boolean(navigation.liveAccessEnabled);
+const expectedCode = String(navigation.liveAccessCode ?? '').trim();
+const isActive = enabled && expectedCode.length > 0;
+---
+
+{
+  isActive && (
+    <div
+      id="live-access-gate"
+      class="live-gate-overlay"
+      data-expected-code={expectedCode}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="live-gate-title"
+    >
+      <div class="live-gate-card">
+        <p class="live-gate-kicker">Internationalism Symposium · /live/</p>
+        <h2 id="live-gate-title" class="live-gate-title">
+          Hall Passcode Required
+        </h2>
+        <p class="live-gate-desc">
+          Enter the code displayed on the venue screen or scan the hall QR code to access the live translation stream.
+        </p>
+
+        <form id="live-gate-form" class="live-gate-form">
+          <label for="live-gate-input" class="live-gate-label">
+            Passcode
+          </label>
+          <input
+            id="live-gate-input"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            placeholder="e.g., PARIS27"
+            class="live-gate-input"
+            required
+          />
+          <button type="submit" class="live-gate-submit">
+            Enter Live Stream
+          </button>
+          <p id="live-gate-error" class="live-gate-error" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var gate = document.getElementById('live-access-gate');
+        if (!gate) return;
+
+        var expected = (gate.getAttribute('data-expected-code') || '').trim().toUpperCase();
+        if (!expected) {
+          gate.remove();
+          return;
+        }
+
+        var storageKey = 'live_access_unlocked_' + btoa(unescape(encodeURIComponent(expected))).replace(/=+$/, '');
+
+        function unlock() {
+          try {
+            localStorage.setItem(storageKey, '1');
+          } catch (_) {}
+          gate.remove();
+        }
+
+        // 1. Check existing localStorage unlock
+        try {
+          if (localStorage.getItem(storageKey) === '1') {
+            gate.remove();
+            return;
+          }
+        } catch (_) {}
+
+        // 2. Check ?code=XXXX query parameter for QR code auto-unlock
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var queryCode = (params.get('code') || '').trim().toUpperCase();
+          if (queryCode && queryCode === expected) {
+            unlock();
+            return;
+          }
+        } catch (_) {}
+
+        // 3. Handle manual passcode form submission
+        var form = document.getElementById('live-gate-form');
+        var input = document.getElementById('live-gate-input');
+        var errorEl = document.getElementById('live-gate-error');
+
+        if (form && input) {
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var entered = (input.value || '').trim().toUpperCase();
+            if (entered === expected) {
+              unlock();
+            } else {
+              if (errorEl) {
+                errorEl.textContent = 'Incorrect passcode. Please check the venue screen and try again.';
+              }
+              input.select();
+            }
+          });
+        }
+      })();
+    </script>
+  )
+}
+
+<style>
+  .live-gate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background-color: rgba(99, 18, 18, 0.96);
+  }
+
+  .live-gate-card {
+    width: min(440px, 100%);
+    background-color: #faf6f0;
+    color: #1e1b18;
+    border: 1px solid #d9a773;
+    padding: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  .live-gate-kicker {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #7a1818;
+    margin-block-end: 0.65rem;
+  }
+
+  .live-gate-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.85rem;
+    font-weight: 600;
+    line-height: 1.15;
+    color: #631212;
+    margin-block-end: 0.65rem;
+  }
+
+  .live-gate-desc {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #554a42;
+    margin-block-end: 1.5rem;
+  }
+
+  .live-gate-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .live-gate-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #631212;
+  }
+
+  .live-gate-input {
+    width: 100%;
+    padding-block: 0.75rem;
+    padding-inline: 0.9rem;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    border: 1px solid #d9a773;
+    background-color: #fffdf9;
+    color: #1e1b18;
+  }
+
+  .live-gate-input:focus {
+    outline: 2px solid #7a1818;
+    outline-offset: 1px;
+  }
+
+  .live-gate-submit {
+    padding-block: 0.8rem;
+    padding-inline: 1.25rem;
+    background-color: #7a1818;
+    color: #faf6f0;
+    border: 1px solid #631212;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .live-gate-submit:hover,
+  .live-gate-submit:focus-visible {
+    background-color: #631212;
+  }
+
+  .live-gate-error {
+    min-height: 1.25rem;
+    font-size: 0.85rem;
+    color: #912018;
+  }
+</style>

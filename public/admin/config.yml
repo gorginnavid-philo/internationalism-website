@@ -62,6 +62,12 @@ collections:
         widget: "text"
         required: false
         hint: "Optional 1–2 sentence preview displayed on the homepage card."
+      - name: "auto_translate"
+        label: "Generate AI Draft Translations"
+        widget: "boolean"
+        default: false
+        required: false
+        hint: "Opt-in: turn on to automatically generate draft translations in the other enabled languages when published (saves API tokens when left off)."
       - name: "body"
         label: "Body (Article Content)"
         widget: "markdown"
@@ -115,6 +121,12 @@ collections:
         widget: "string"
         required: false
         hint: "Optional link to a downloadable PDF (e.g., /images/uploads/paper.pdf or an external repository URL)."
+      - name: "auto_translate"
+        label: "Generate AI Draft Translations"
+        widget: "boolean"
+        default: false
+        required: false
+        hint: "Opt-in: turn on to automatically generate draft translations in the other enabled languages when published (saves API tokens when left off)."
       - name: "body"
         label: "Body (Abstract / Full Text)"
         widget: "markdown"
@@ -164,9 +176,30 @@ collections:
     files:
       - name: "navigation"
         label: "Navigation Menu"
-        description: "Add, rename, reorder, or hide links in the top header bar for FR and EN. | Ajoutez, renommez, réorganisez ou masquez les liens du menu principal."
+        description: "Add, rename, reorder, or hide links in the top header bar, and control the LIVE broadcast badge and passcode gate. | Ajoutez, renommez, réorganisez ou masquez les liens du menu et contrôlez le bouton LIVE et le code d’accès."
         file: "src/data/navigation.json"
         fields:
+          - name: "showLiveButton"
+            label: "Show LIVE banner/button in header"
+            widget: "boolean"
+            default: false
+            hint: "Turn on during the symposium to display a red ● LIVE link pointing to /live/ in the header."
+          - name: "liveButtonLabel"
+            label: "LIVE button label"
+            widget: "string"
+            default: "LIVE"
+            hint: "Short label shown next to the red dot (e.g., LIVE or EN DIRECT)."
+          - name: "liveAccessEnabled"
+            label: "Require passcode to access /live/"
+            widget: "boolean"
+            default: false
+            hint: "When enabled with a passcode below, attendees must enter the hall passcode (or scan the QR link ?code=XXXX) to view /live/."
+          - name: "liveAccessCode"
+            label: "Hall passcode (shown on venue screen/QR)"
+            widget: "string"
+            default: ""
+            required: false
+            hint: "Simple code attendees enter on their phones to view the live translation."
           - name: "fr"
             label: "French Menu (FR)"
             widget: "list"

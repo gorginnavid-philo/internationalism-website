@@ -299,7 +299,7 @@ async function callGeminiTranslate({
   targetMeta,
   targetCode,
   title,
-  summary,
+  description,
   body,
 }) {
   const prompt = `You are a senior academic translator specializing in political philosophy, critical theory, history, and internationalism.
@@ -313,18 +313,18 @@ STRICT RULES:
 4. Maintain natural academic register for the target language (for Persian/fa: proper ZWNJ half-spaces / نیم‌فاصله and standard orthography; for Arabic/ar: Modern Standard Arabic / الفصحى الأكاديمية).
 5. Return ONLY a single valid JSON block wrapped in \`\`\`json ... \`\`\` with these exact keys:
    - "title": translated title string
-   - "summary": translated summary string (empty string if source summary is empty)
+   - "description": translated description/summary string (empty string if source description is empty)
    - "body": translated Markdown body string
    - "typos": array of short strings describing source typos found and how you corrected their meaning (empty array if none)
    - "verified_terms": array of short strings noting key proper nouns or philosophical terms verified via search
 
-SOURCE TITLE:
+TITLE:
 ${title}
 
-SOURCE SUMMARY:
-${summary || ''}
+DESCRIPTION:
+${description || ''}
 
-SOURCE BODY (Markdown):
+BODY:
 ${body}`;
 
   const { rawText, modelUsed, groundingSkipped } = await generateWithFallback(prompt, targetCode);
@@ -332,7 +332,12 @@ ${body}`;
 
   return {
     title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim() : title,
-    summary: typeof parsed.summary === 'string' ? parsed.summary.trim() : summary || '',
+    description:
+      typeof parsed.description === 'string'
+        ? parsed.description.trim()
+        : typeof parsed.summary === 'string'
+          ? parsed.summary.trim()
+          : description || '',
     body: typeof parsed.body === 'string' && parsed.body.trim() ? parsed.body.trim() : body,
     typos: Array.isArray(parsed.typos) ? parsed.typos.map(String) : [],
     verifiedTerms: Array.isArray(parsed.verified_terms)
@@ -360,6 +365,12 @@ async function processFile(filePath, langConfig, reportLines, createdFiles, labe
 
   if (frontmatter.translated_from) {
     console.log(`Skipping translated file: ${filePath}`);
+    return;
+  }
+
+  // Opt-in translation: skip Gemini API completely unless auto_translate is explicitly true
+  if (String(frontmatter.auto_translate ?? '').trim().toLowerCase() !== 'true') {
+    console.log(`Skipping ${filePath}: auto_translate is not enabled (0 Gemini tokens used).`);
     return;
   }
 
@@ -404,7 +415,7 @@ async function processFile(filePath, langConfig, reportLines, createdFiles, labe
       targetMeta,
       targetCode,
       title: frontmatter.title || baseStem,
-      summary: frontmatter.summary || '',
+      description: frontmatter.description || frontmatter.summary || '',
       body,
     });
 
@@ -417,11 +428,14 @@ async function processFile(filePath, langConfig, reportLines, createdFiles, labe
       title: result.title,
       language: targetCode,
       status: 'draft',
+      auto_translate: false,
       translated_from: sourceBasename,
     };
 
-    if ('summary' in frontmatter || result.summary) {
-      newFrontmatter.summary = result.summary;
+    if ('description' in frontmatter) {
+      newFrontmatter.description = result.description;
+    } else if ('summary' in frontmatter || result.description) {
+      newFrontmatter.summary = result.description;
     }
 
     const preferredOrder = [...new Set([...keyOrder, 'status', 'translated_from'])];

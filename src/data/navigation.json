@@ -1,4 +1,8 @@
 {
+  "showLiveButton": false,
+  "liveButtonLabel": "LIVE",
+  "liveAccessEnabled": false,
+  "liveAccessCode": "",
   "fr": [
     { "label": "Présentation", "url": "#overview", "visible": true },
     { "label": "Axes", "url": "#axes", "visible": true },

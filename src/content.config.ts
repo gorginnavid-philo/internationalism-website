@@ -17,6 +17,7 @@ const posts = defineCollection({
     summary: z.string().optional(),
     status: statusEnum.optional(),
     translated_from: z.string().optional(),
+    auto_translate: z.boolean().optional(),
   }),
 });
 
@@ -31,6 +32,7 @@ const papers = defineCollection({
     pdf_link: z.string().optional(),
     status: statusEnum.optional(),
     translated_from: z.string().optional(),
+    auto_translate: z.boolean().optional(),
   }),
 });
 
